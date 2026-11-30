@@ -156,14 +156,14 @@ object ServerAnnouncementTracker {
     }
 
     private fun tryBroadcast(player: ServerPlayer, info: SMetroInfo, dimension: Identifier, stationId: Int, lineId: Int?, type: Announcements.AnnouncementType) {
-        val ids = AnnouncementResolver.resolve(info, stationId, lineId, type)
-        if (ids.isNotEmpty()) broadcast(player, dimension, ids)
+        val files = AnnouncementResolver.resolve(info, stationId, lineId, type)
+        if (files.isNotEmpty()) broadcast(player, dimension, files)
     }
 
-    private fun broadcast(player: ServerPlayer, dimension: Identifier, announcementIds: List<String>) {
-        if (announcementIds.isEmpty()) return
-        if (AnnouncementTransportState.playWithSVC(player, announcementIds)) return
-        player.sendPacket(ClientboundStationAnnouncement(dimension, announcementIds))
+    private fun broadcast(player: ServerPlayer, dimension: Identifier, announcementFiles: List<String>) {
+        if (announcementFiles.isEmpty()) return
+        if (AnnouncementTransportState.playWithSVC(player, announcementFiles)) return
+        player.sendPacket(ClientboundStationAnnouncement(dimension, announcementFiles))
     }
 
     private fun stopAllAnnouncements(player: ServerPlayer, dimension: Identifier) {

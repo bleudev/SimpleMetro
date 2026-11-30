@@ -16,10 +16,10 @@ object AnnouncementTransportState {
 
     fun canPlayFor(playerId: UUID): Boolean = ModCompat.SVC.present && playerId in SVCPlayers
 
-    fun playWithSVC(player: ServerPlayer, announcementIds: List<String>): Boolean {
-        if (announcementIds.isEmpty()) return false
+    fun playWithSVC(player: ServerPlayer, announcementFiles: List<String>): Boolean {
+        if (announcementFiles.isEmpty()) return false
         if (!canPlayFor(player.uuid) || !ModCompat.SVC.present) return false
-        return runCatching { ModCompat.SVC.get().handleAnnouncements(player, announcementIds) }.getOrDefault(false)
+        return runCatching { ModCompat.SVC.get().handleAnnouncements(player, announcementFiles) }.getOrDefault(false)
     }
 
     fun stop(player: ServerPlayer) {
