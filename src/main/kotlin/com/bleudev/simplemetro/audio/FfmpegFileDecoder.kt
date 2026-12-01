@@ -1,10 +1,10 @@
 package com.bleudev.simplemetro.audio
 
 import com.bleudev.simplemetro.SMetro
+import kotlinx.io.IOException
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.nio.file.Files
+import java.time.Duration
 
 internal class FfmpegFileDecoder(private val ffmpegPath: File) : AudioFileDecoder {
     override fun canDecode(input: File): Boolean {
@@ -18,7 +18,7 @@ internal class FfmpegFileDecoder(private val ffmpegPath: File) : AudioFileDecode
     override fun decode(
         input: File,
         context: AudioFileDecoder.AudioContext
-    ): ShortArray {
+    ): ByteArray {
         SMetro.LOGGER.info("Decoding $input with ffmpeg file decoder")
         // Use FFMPEG to convert any audio file to raw file
         val output = Files.createTempFile("smetro_ffmpeg", ".raw")
@@ -26,16 +26,11 @@ internal class FfmpegFileDecoder(private val ffmpegPath: File) : AudioFileDecode
 
         // Read resulting raw file
         val bytes = Files.readAllBytes(output)
-        val samples = ShortArray(bytes.size / 2)
-        ByteBuffer.wrap(bytes)
-            .order(ByteOrder.LITTLE_ENDIAN)
-            .asShortBuffer()
-            .get(samples)
 
         // Delete temp file
         Files.deleteIfExists(output)
 
-        return samples
+        return bytes
     }
 
     private fun runCommand(command: String) {
@@ -44,9 +39,17 @@ internal class FfmpegFileDecoder(private val ffmpegPath: File) : AudioFileDecode
         if ("win" in os)
              ProcessBuilder("cmd.exe", "/c", command) // Windows
         else ProcessBuilder("sh", "-c", command) // Unix like systems
-        builder.redirectErrorStream(true)
         builder.redirectOutput(ProcessBuilder.Redirect.DISCARD)
-        builder.start()
+        val p = builder.start()
+        if (!p.waitFor(Duration.ofSeconds(30))) {
+            p.destroyForcibly()
+            throw IOException("Ffmpeg process timed out")
+        }
+        p.exitValue().let { code ->
+            if (code != 0) {
+                throw IOException("Ffmpeg failed with exit code $code")
+            }
+        }
     }
 
     override fun equals(other: Any?): Boolean {

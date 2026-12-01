@@ -15,7 +15,7 @@ internal object WavFileDecoder : AudioFileDecoder {
 
     override fun priority(): Int = 999 // If there's any more universal decoder we'll use this one, it's always better
 
-    override fun decode(input: File, context: AudioFileDecoder.AudioContext): ShortArray {
+    override fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
         SMetro.LOGGER.info("Decoding $input with wav file decoder")
         val samples = AudioSystem.getAudioInputStream(input).use { source ->
             val channels = source.format.channels
@@ -29,21 +29,20 @@ internal object WavFileDecoder : AudioFileDecoder {
                 val usableBytes = bytes.size - (bytes.size % frameSize)
                 if (usableBytes == 0) throw IOException("WAV file contains no audio samples")
 
-                val interleaved = ShortArray(usableBytes / 2)
+                val interleaved = ByteArray(usableBytes / 2)
                 ByteBuffer.wrap(bytes, 0, usableBytes)
                     .order(ByteOrder.LITTLE_ENDIAN)
-                    .asShortBuffer()
                     .get(interleaved)
 
                 if (channels == 1) {
                     interleaved
                 } else {
-                    ShortArray(interleaved.size / channels) { frame ->
+                    ByteArray(interleaved.size / channels) { frame ->
                         var sum = 0L
                         for (channel in 0 until channels) {
                             sum += interleaved[frame * channels + channel].toLong()
                         }
-                        (sum / channels).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                        (sum / channels).toByte().coerceIn(Byte.MIN_VALUE, Byte.MAX_VALUE)
                     }
                 }
             }

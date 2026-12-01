@@ -37,15 +37,15 @@ object StationAnnouncementClient {
 
     private fun shouldPlayLocally(): Boolean = !isModOnServer
 
-    private fun playFiles(announcementIds: List<String>) {
-        if (announcementIds.isEmpty()) return
+    private fun playFiles(announcementFiles: List<String>) {
+        if (announcementFiles.isEmpty()) return
 
         val directory = SMetroInfo.announcementsDirectory.toAbsolutePath().normalize()
-        val paths = ArrayList<Path>(announcementIds.size)
-        for ((index, announcementId) in announcementIds.withIndex()) {
-            val file = directory.resolve("$announcementId.wav").normalize()
+        val paths = ArrayList<Path>(announcementFiles.size)
+        for ((index, file) in announcementFiles.withIndex()) {
+            val file = directory.resolve(file).normalize()
             if (file.parent != directory || !Files.isRegularFile(file)) {
-                SMetro.LOGGER.debug("Station announcement WAV is missing on the client: {}", file)
+                SMetro.LOGGER.debug("Station announcement file is missing on the client: {}", file)
                 if (index == 0) return
                 continue
             }
@@ -60,7 +60,7 @@ object StationAnnouncementClient {
             activeSound = sound
             soundManager.play(sound)
         } catch (exception: Exception) {
-            SMetro.LOGGER.warn("Could not play station announcement sequence {}", announcementIds, exception)
+            SMetro.LOGGER.warn("Could not play station announcement sequence {}", announcementFiles, exception)
         }
     }
 }

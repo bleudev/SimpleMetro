@@ -3,6 +3,8 @@ package com.bleudev.simplemetro.audio
 import com.bleudev.simplemetro.SMetro
 import java.io.File
 import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.file.Files
 
 object AudioFileDecoders {
@@ -15,7 +17,7 @@ object AudioFileDecoders {
         return decoders.filter { it.canDecode(input) }.maxByOrNull { it.priority() }
     }
 
-    fun decode(input: File, context: AudioFileDecoder.AudioContext): ShortArray {
+    fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
         SMetro.LOGGER.info("Decoding $input audio file")
         val path = input.toPath()
         val modifiedAt = Files.getLastModifiedTime(path).toMillis()
@@ -34,6 +36,15 @@ object AudioFileDecoders {
         waveCache[input] = CachedWave(modifiedAt, size, samples)
         return samples
     }
+    fun decodeShort(input: File, context: AudioFileDecoder.AudioContext): ShortArray {
+        val bytes = decode(input, context)
+        val shorts = ShortArray(bytes.size / 2) // YouTube Shorts???
+        ByteBuffer.wrap(bytes)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .asShortBuffer()
+            .get(shorts)
+        return shorts
+    }
 
     fun register(decoder: AudioFileDecoder) {
         decoders.add(decoder)
@@ -50,7 +61,7 @@ object AudioFileDecoders {
     private data class CachedWave(
         val modifiedAt: Long,
         val size: Long,
-        val samples: ShortArray,
+        val samples: ByteArray,
     ) {
         override fun equals(other: Any?): Boolean {
             return (this === other) || (

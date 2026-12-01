@@ -45,7 +45,7 @@ class SVCCompatImpl(private val serverApi: VoicechatServerApi) : SVCCompat {
             val audioFile = directory.resolve(announcementFile).normalize()
             if (audioFile.parent != directory || !Files.isRegularFile(audioFile)) return false
             try {
-                parts.add(AudioFileDecoders.decode(audioFile.toFile(), AudioFileDecoder.AudioContext.SERVER))
+                parts.add(AudioFileDecoders.decodeShort(audioFile.toFile(), AudioFileDecoder.AudioContext.SERVER))
             } catch (exception: Exception) {
                 SMetro.LOGGER.warn("Could not load station announcement '{}'", audioFile, exception)
                 return false
