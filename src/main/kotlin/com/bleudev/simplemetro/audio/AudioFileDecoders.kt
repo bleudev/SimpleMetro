@@ -1,6 +1,7 @@
 package com.bleudev.simplemetro.audio
 
 import com.bleudev.simplemetro.SMetro
+import com.bleudev.simplemetro.config.SMetroOptions
 import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -11,10 +12,16 @@ object AudioFileDecoders {
     private const val MAX_BYTES = 32 * 1024 * 1024
 
     private val decoders = hashSetOf<AudioFileDecoder>()
+    private val dynamicDecoders = arrayListOf<() -> AudioFileDecoder?>()
     private val waveCache = hashMapOf<File, CachedWave>()
 
     private fun getDecoderOrNull(input: File): AudioFileDecoder? {
-        return decoders.filter { it.canDecode(input) }.maxByOrNull { it.priority() }
+        return if (dynamicDecoders.isEmpty()) decoders
+        else {
+            val d = decoders.toMutableList()
+            d.addAll(dynamicDecoders.mapNotNull { it() })
+            d
+        }.filter { it.canDecode(input) }.maxByOrNull { it.priority() }
     }
 
     fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
@@ -49,13 +56,20 @@ object AudioFileDecoders {
     fun register(decoder: AudioFileDecoder) {
         decoders.add(decoder)
     }
+    fun registerDynamic(provider: () -> AudioFileDecoder?) {
+        dynamicDecoders.add(provider)
+    }
 
     fun registerDefault() {
         register(WavFileDecoder)
-    }
-
-    fun registerFfmpeg(ffmpegPath: File) {
-        register(FfmpegFileDecoder(ffmpegPath))
+        SMetroOptions.getInstance() // Create options file
+        registerDynamic {
+            val opt = SMetroOptions.getInstance().ffmpeg
+            val path = opt.path
+            if (opt.use && path != null && Files.exists(path)) {
+                FfmpegFileDecoder(path.toFile(), opt.alwaysPreferFfmpeg)
+            } else null
+        }
     }
 
     private data class CachedWave(

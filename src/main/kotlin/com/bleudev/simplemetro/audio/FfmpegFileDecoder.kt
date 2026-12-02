@@ -6,12 +6,13 @@ import java.io.File
 import java.nio.file.Files
 import java.time.Duration
 
-internal class FfmpegFileDecoder(private val ffmpegPath: File) : AudioFileDecoder {
+internal class FfmpegFileDecoder(private val ffmpegPath: File, private val alwaysPrefer: Boolean = false) : AudioFileDecoder {
     override fun canDecode(input: File): Boolean {
         return true // Too risky, but hey. That's ffmpeg!
     }
 
     override fun priority(): Int {
+        if (alwaysPrefer) return Int.MAX_VALUE // Always prefer
         return 0 // If there's better decoder, use it.
     }
 
