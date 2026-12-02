@@ -401,7 +401,7 @@ object MClientCommand {
                         val id = IntegerArgumentType.getInteger(ctx, "id")
                         val file = StringArgumentType.getString(ctx, "file")
 
-                        if (file !in SuggestionContext.get().announcementIds) {
+                        if (file !in SuggestionContext.get().announcementFiles) {
                             ctx.source.sendError(Component.translatable("commands.metro.generic.announcement.id.error.unknown"))
                             return@executes -1
                         }
@@ -460,7 +460,7 @@ object MClientCommand {
     private fun announcementFileArgument(): RequiredArgumentBuilder<FabricClientCommandSource, String> {
         return ClientCommands.argument("file", StringArgumentType.greedyString())
             .suggests { _, builder ->
-                for (id in SuggestionContext.get().announcementIds) {
+                for (id in SuggestionContext.get().announcementFiles) {
                     builder.smartSuggest(id)
                 }
                 builder.buildFuture()

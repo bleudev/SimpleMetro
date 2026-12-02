@@ -15,13 +15,16 @@ object AudioFileDecoders {
     private val dynamicDecoders = arrayListOf<() -> AudioFileDecoder?>()
     private val waveCache = hashMapOf<File, CachedWave>()
 
-    private fun getDecoderOrNull(input: File): AudioFileDecoder? {
-        return if (dynamicDecoders.isEmpty()) decoders
-        else {
+    private fun getAllDecoders(): Iterable<AudioFileDecoder> {
+        return if (dynamicDecoders.isEmpty()) decoders else {
             val d = decoders.toMutableList()
             d.addAll(dynamicDecoders.mapNotNull { it() })
             d
-        }.filter { it.canDecode(input) }.maxByOrNull { it.priority() }
+        }
+    }
+
+    private fun getDecoderOrNull(input: File): AudioFileDecoder? {
+        return getAllDecoders().filter { it.canDecode(input) }.maxByOrNull { it.priority() }
     }
 
     fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
@@ -51,6 +54,10 @@ object AudioFileDecoders {
             .asShortBuffer()
             .get(shorts)
         return shorts
+    }
+
+    fun canDecode(input: File): Boolean {
+        return getAllDecoders().any { it.canDecode(input) }
     }
 
     fun register(decoder: AudioFileDecoder) {

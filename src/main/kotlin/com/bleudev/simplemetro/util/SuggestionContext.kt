@@ -8,7 +8,7 @@ import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
 
 interface SuggestionContext {
-    val announcementIds: List<String>
+    val announcementFiles: List<String>
 
     companion object {
         private val EMPTY = SuggestionContextImpl()
@@ -32,7 +32,7 @@ interface SuggestionContext {
         }
 
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, SuggestionContext> = StreamCodec.composite(
-            ByteBufCodecs.list<ByteBuf, String>().apply(ByteBufCodecs.STRING_UTF8), SuggestionContext::announcementIds,
+            ByteBufCodecs.list<ByteBuf, String>().apply(ByteBufCodecs.STRING_UTF8), SuggestionContext::announcementFiles,
             ::SuggestionContextImpl
         )
     }
