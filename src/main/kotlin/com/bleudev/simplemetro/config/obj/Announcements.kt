@@ -1,9 +1,15 @@
+@file:UseSerializers(IdentifierSerializer::class)
+
 package com.bleudev.simplemetro.config.obj
 
+import com.bleudev.simplemetro.util.serializer.IdentifierSerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.UseSerializers
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.ByteBufCodecs
 import net.minecraft.network.codec.StreamCodec
+import net.minecraft.resources.Identifier
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 
@@ -12,7 +18,9 @@ data class Announcements(
     var arrival: String? = null,
     var departure: String? = null,
     @Suppress("ReplaceWithEnumMap")
-    val statuses: HashMap<MetroStation.Status, String?> = hashMapOf()
+    val statuses: HashMap<MetroStation.Status, String?> = hashMapOf(),
+    @SerialName("post_effects")
+    val postEffects: ArrayList<Identifier> = arrayListOf(),
 ) {
     constructor(
         arrival: Optional<String>,

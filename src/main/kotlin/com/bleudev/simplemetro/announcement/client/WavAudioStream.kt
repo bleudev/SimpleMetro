@@ -2,6 +2,7 @@ package com.bleudev.simplemetro.announcement.client
 
 import com.bleudev.simplemetro.audio.AudioFileDecoder
 import com.bleudev.simplemetro.audio.AudioFileDecoders
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import net.minecraft.client.sounds.AudioStream
 import java.io.IOException
 import java.nio.ByteBuffer
@@ -9,7 +10,7 @@ import java.nio.ByteOrder
 import java.nio.file.Path
 import javax.sound.sampled.AudioFormat
 
-internal class WavAudioStream(paths: List<Path>) : AudioStream {
+internal class WavAudioStream(paths: List<Path>, private vararg val postEffects: AudioPostEffect) : AudioStream {
     private val pathIterator = paths.iterator()
 
     private val format = AudioFormat(
@@ -36,7 +37,8 @@ internal class WavAudioStream(paths: List<Path>) : AudioStream {
 
             val bytes = AudioFileDecoders.decode(
                 path.toFile(),
-                AudioFileDecoder.AudioContext.CLIENT
+                AudioFileDecoder.AudioContext.CLIENT,
+                *postEffects
             )
 
             if (bytes.isNotEmpty()) {

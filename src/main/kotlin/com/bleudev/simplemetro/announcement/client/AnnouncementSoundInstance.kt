@@ -1,6 +1,7 @@
 package com.bleudev.simplemetro.announcement.client
 
 import com.bleudev.simplemetro.SMetro
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance
@@ -15,7 +16,8 @@ import java.nio.file.Path
 import java.util.concurrent.CompletableFuture
 
 @Environment(EnvType.CLIENT)
-internal class AnnouncementSoundInstance(private val wavPaths: List<Path>) : AbstractSoundInstance(
+internal class AnnouncementSoundInstance(private val wavPaths: List<Path>,
+                                         private vararg val postEffects: AudioPostEffect) : AbstractSoundInstance(
     SMetro.resolve("station_announcement"),
     SoundSource.RECORDS,
     SoundInstance.createUnseededRandom(),
@@ -32,7 +34,7 @@ internal class AnnouncementSoundInstance(private val wavPaths: List<Path>) : Abs
         id: Identifier,
         repeatInstantly: Boolean,
     ): CompletableFuture<AudioStream> = CompletableFuture.supplyAsync(
-        { WavAudioStream(wavPaths) },
+        { WavAudioStream(wavPaths, *postEffects) },
         Util.nonCriticalIoPool(),
     )
 }

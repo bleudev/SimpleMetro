@@ -1,5 +1,6 @@
 package com.bleudev.simplemetro.client
 
+import com.bleudev.simplemetro.audio.AudioPostEffects
 import com.bleudev.simplemetro.config.SMetroInfo
 import com.bleudev.simplemetro.config.obj.Announcements
 import com.bleudev.simplemetro.config.obj.MetroLine
@@ -453,6 +454,55 @@ object MClientCommand {
                  )
              )
         }
+
+        command.then(ClientCommands
+            .literal("effects")
+            .executes { ctx ->
+                return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
+                    it.announcements.postEffects.clear()
+                    it
+                }.also {
+                    if (it == 1) {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                    } else {
+                        ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                    }
+                }
+            }
+            .then(ClientCommands
+                .argument("effects", StringArgumentType.greedyString())
+                .suggests { _, b ->
+                    val base = b.remaining.substringBeforeLast(',', "")
+                    val ids = AudioPostEffects.getAll().map { it.toString() }
+                    val curr = b.remainingLowerCase.substringAfterLast(',')
+
+                    for (id in ids) {
+                        if (id.lowercase().startsWith(curr)) {
+                            if (base.isBlank()) b.suggest(id)
+                            else b.suggest("$base,$id")
+                        }
+                    }
+
+                    b.buildFuture()
+                }
+                .executes { ctx ->
+                    // TODO: Additional effect checking
+                    val ids = StringArgumentType.getString(ctx, "effects").split(',').map { Identifier.parse(it) }
+
+                    return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
+                        it.announcements.postEffects.clear()
+                        it.announcements.postEffects.addAll(ids)
+                        it
+                    }.also {
+                        if (it == 1) {
+                            ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                        } else {
+                            ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                        }
+                    }
+                }
+            )
+        )
 
         return command
     }

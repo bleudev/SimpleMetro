@@ -3,6 +3,7 @@ package com.bleudev.simplemetro.compat.svc
 import com.bleudev.simplemetro.SMetro
 import com.bleudev.simplemetro.audio.AudioFileDecoder
 import com.bleudev.simplemetro.audio.AudioFileDecoders
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.compat.SVCCompat
 import com.bleudev.simplemetro.config.SMetroInfo
 import de.maxhenkel.voicechat.api.VoicechatServerApi
@@ -14,7 +15,8 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 class SVCCompatImpl(private val serverApi: VoicechatServerApi) : SVCCompat {
-    override fun handleAnnouncements(player: ServerPlayer, files: List<String>): Boolean = playFiles(serverApi, player, files)
+    override fun handleAnnouncements(player: ServerPlayer, files: List<String>,
+                                     vararg postEffects: AudioPostEffect): Boolean = playFiles(serverApi, player, files, *postEffects)
 
     override fun stopAllAnnouncements(player: ServerPlayer) {
         activePlayers.remove(player.uuid)?.let { runCatching { it.stopPlaying() } }
@@ -35,6 +37,7 @@ class SVCCompatImpl(private val serverApi: VoicechatServerApi) : SVCCompat {
         svc: VoicechatServerApi,
         player: ServerPlayer,
         announcementFiles: List<String>,
+        vararg postEffects: AudioPostEffect
     ): Boolean {
         if (announcementFiles.isEmpty()) return false
 
@@ -45,7 +48,7 @@ class SVCCompatImpl(private val serverApi: VoicechatServerApi) : SVCCompat {
             val audioFile = directory.resolve(announcementFile).normalize()
             if (audioFile.parent != directory || !Files.isRegularFile(audioFile)) return false
             try {
-                parts.add(AudioFileDecoders.decodeShort(audioFile.toFile(), AudioFileDecoder.AudioContext.SERVER))
+                parts.add(AudioFileDecoders.decodeShort(audioFile.toFile(), AudioFileDecoder.AudioContext.SERVER, *postEffects))
             } catch (exception: Exception) {
                 SMetro.LOGGER.warn("Could not load station announcement '{}'", audioFile, exception)
                 return false

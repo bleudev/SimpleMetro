@@ -1,6 +1,7 @@
 package com.bleudev.simplemetro.audio
 
 import com.bleudev.simplemetro.SMetro
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.config.SMetroOptions
 import java.io.File
 import java.io.IOException
@@ -28,7 +29,7 @@ object AudioFileDecoders {
         return getAllDecoders().filter { it.canDecode(input) }.maxByOrNull { it.priority() }
     }
 
-    fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
+    private fun rawDecode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
         SMetro.LOGGER.info("Decoding $input audio file for $context")
         val path = input.toPath()
         val modifiedAt = Files.getLastModifiedTime(path).toMillis()
@@ -50,8 +51,16 @@ object AudioFileDecoders {
         return samples
     }
 
-    fun decodeShort(input: File, context: AudioFileDecoder.AudioContext): ShortArray {
-        val bytes = decode(input, context)
+    fun decode(input: File, context: AudioFileDecoder.AudioContext, vararg postEffects: AudioPostEffect): ByteArray {
+        var samples = rawDecode(input, context)
+        for (effect in postEffects) {
+            samples = effect.apply(samples, context)
+        }
+        return samples
+    }
+
+    fun decodeShort(input: File, context: AudioFileDecoder.AudioContext, vararg postEffects: AudioPostEffect): ShortArray {
+        val bytes = decode(input, context, *postEffects)
         if (bytes.size % 2 != 0) throw IOException("PCM data has an odd byte count: ${bytes.size}")
         val shorts = ShortArray(bytes.size / 2)
         ByteBuffer.wrap(bytes)
