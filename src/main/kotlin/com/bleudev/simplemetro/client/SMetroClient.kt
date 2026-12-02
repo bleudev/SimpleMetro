@@ -55,7 +55,7 @@ class SMetroClient : ClientModInitializer {
                 SMetroInfo.clientInit(sp.getWorldPath(LevelResource(SMetro.ID)))
             }
             else if (sd != null) {
-                SMetroInfo.clientInit(FabricLoader.getInstance().configDir.resolve(SMetro.ID, sd.ip))
+                SMetroInfo.clientInit(FabricLoader.getInstance().configDir.resolve(SMetro.ID, sd.ip.replace(":", "_")))
             }
             val dimensions = SMetroInfo.getInstances()
             MetroSchemeExtractor.rebuild(dimensions)
