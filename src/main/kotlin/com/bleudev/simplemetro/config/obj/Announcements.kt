@@ -3,6 +3,7 @@
 package com.bleudev.simplemetro.config.obj
 
 import com.bleudev.simplemetro.util.serializer.IdentifierSerializer
+import io.netty.buffer.ByteBuf
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -26,10 +27,12 @@ data class Announcements(
         arrival: Optional<String>,
         departure: Optional<String>,
         statuses: Map<MetroStation.Status, Optional<String>>,
+        postEffects: List<Identifier>,
     ) : this(
         arrival.getOrNull(),
         departure.getOrNull(),
         HashMap(statuses.mapValues { (_, v) -> v.getOrNull() }),
+        ArrayList(postEffects),
     )
 
     fun get(type: AnnouncementType): String? = when (type) {
@@ -52,6 +55,7 @@ data class Announcements(
             OPTIONAL_STRING_CODEC, optionalGetter(Announcements::arrival),
             OPTIONAL_STRING_CODEC, optionalGetter(Announcements::departure),
             ByteBufCodecs.map(::HashMap, MetroStation.Status.STREAM_CODEC, OPTIONAL_STRING_CODEC), { it.statuses.toMap().mapValues { (_, v) -> Optional.ofNullable(v) } },
+            ByteBufCodecs.list<ByteBuf, Identifier>().apply(Identifier.STREAM_CODEC), Announcements::postEffects,
             ::Announcements
         )
 

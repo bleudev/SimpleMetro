@@ -438,16 +438,32 @@ object MClientCommand {
                 )
                  .then(ClientCommands.literal("reset")
                      .executes { ctx ->
-                         return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
-                             val a = it.announcements
-                             setter(a, null)
-                             it.announcements = a
-                             it
-                         }.also {
-                             if (it == 1) {
-                                 ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                             } else {
-                                 ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                         val id = IntegerArgumentType.getInteger(ctx, "id")
+                         if (station) {
+                             return@executes updateStation(id) {
+                                 val a = it.announcements
+                                 setter(a, null)
+                                 it.announcements = a
+                                 it
+                             }.also {
+                                 if (it == 1) {
+                                     ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                                 } else {
+                                     ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                                 }
+                             }
+                         } else {
+                             return@executes addOrUpdateLine(id) {
+                                 val a = it.announcements
+                                 setter(a, null)
+                                 it.announcements = a
+                                 it
+                             }.also {
+                                 if (it == 1) {
+                                     ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                                 } else {
+                                     ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                                 }
                              }
                          }
                      }
@@ -458,14 +474,28 @@ object MClientCommand {
         command.then(ClientCommands
             .literal("effects")
             .executes { ctx ->
-                return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
-                    it.announcements.postEffects.clear()
-                    it
-                }.also {
-                    if (it == 1) {
-                        ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                    } else {
-                        ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                val id = IntegerArgumentType.getInteger(ctx, "id")
+                if (station) {
+                    return@executes updateStation(id) {
+                        it.announcements.postEffects.clear()
+                        it
+                    }.also {
+                        if (it == 1) {
+                            ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                        } else {
+                            ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                        }
+                    }
+                } else {
+                    return@executes addOrUpdateLine(id) {
+                        it.announcements.postEffects.clear()
+                        it
+                    }.also {
+                        if (it == 1) {
+                            ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                        } else {
+                            ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                        }
                     }
                 }
             }
@@ -486,18 +516,34 @@ object MClientCommand {
                     b.buildFuture()
                 }
                 .executes { ctx ->
-                    // TODO: Additional effect checking
-                    val ids = StringArgumentType.getString(ctx, "effects").split(',').map { Identifier.parse(it) }
+                    // TODO: Additional effect checking message
+                    val all = AudioPostEffects.getAll()
+                    val ids = StringArgumentType.getString(ctx, "effects").split(',').map { Identifier.parse(it) }.filter { it in all }
 
-                    return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
-                        it.announcements.postEffects.clear()
-                        it.announcements.postEffects.addAll(ids)
-                        it
-                    }.also {
-                        if (it == 1) {
-                            ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                        } else {
-                            ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                    val id = IntegerArgumentType.getInteger(ctx, "id")
+                    if (station) {
+                        return@executes updateStation(id) {
+                            it.announcements.postEffects.clear()
+                            it.announcements.postEffects.addAll(ids)
+                            it
+                        }.also {
+                            if (it == 1) {
+                                ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                            } else {
+                                ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                            }
+                        }
+                    } else {
+                        return@executes addOrUpdateLine(id) {
+                            it.announcements.postEffects.clear()
+                            it.announcements.postEffects.addAll(ids)
+                            it
+                        }.also {
+                            if (it == 1) {
+                                ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                            } else {
+                                ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                            }
                         }
                     }
                 }
