@@ -14,9 +14,11 @@ interface AudioFileDecoder {
     }
 
     companion object {
-        fun defaultAudioFormat(channels: Int) = AudioFormat(
+        internal const val SAMPLE_RATE = 48_000
+
+        internal fun defaultAudioFormat(channels: Int) = AudioFormat(
             AudioFormat.Encoding.PCM_SIGNED,
-            48_000f,
+            SAMPLE_RATE.toFloat(),
             16,
             channels,
             channels * 2,

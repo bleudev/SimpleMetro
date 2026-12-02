@@ -1,67 +1,81 @@
 package com.bleudev.simplemetro.audio
 
 import com.bleudev.simplemetro.SMetro
-import kotlinx.io.IOException
 import java.io.File
-import java.nio.file.Files
-import java.time.Duration
+import java.io.IOException
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
-internal class FfmpegFileDecoder(private val ffmpegPath: File, private val alwaysPrefer: Boolean = false) : AudioFileDecoder {
-    override fun canDecode(input: File): Boolean {
-        return true // Too risky, but hey. That's ffmpeg!
-    }
+internal class FfmpegFileDecoder(
+    private val ffmpegPath: File,
+    private val alwaysPrefer: Boolean = false,
+) : AudioFileDecoder {
+    override fun canDecode(input: File): Boolean = true
 
-    override fun priority(): Int {
-        if (alwaysPrefer) return Int.MAX_VALUE // Always prefer
-        return 0 // If there's better decoder, use it.
-    }
+    override fun priority(): Int = if (alwaysPrefer) Int.MAX_VALUE else 0
 
-    override fun decode(
-        input: File,
-        context: AudioFileDecoder.AudioContext
-    ): ByteArray {
-        SMetro.LOGGER.info("Decoding $input with ffmpeg file decoder")
-        // Use FFMPEG to convert any audio file to raw file
-        val output = Files.createTempFile("smetro_ffmpeg", ".raw")
-        runCommand(COMMAND.format(ffmpegPath, input, output))
+    override fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
+        SMetro.LOGGER.info("Decoding $input with ffmpeg file decoder for $context")
 
-        // Read resulting raw file
-        val bytes = Files.readAllBytes(output)
+        val process = ProcessBuilder(
+            ffmpegPath.toString(),
+            "-hide_banner",
+            "-loglevel", "error",
+            "-nostdin",
+            "-i", input.absolutePath,
+            "-map", "0:a:0",
+            "-vn",
+            "-ar", AudioFileDecoder.SAMPLE_RATE.toString(),
+            "-ac", context.channels.toString(),
+            "-c:a", "pcm_s16le",
+            "-f", "s16le",
+            "pipe:1",
+        )
+            .redirectError(ProcessBuilder.Redirect.INHERIT)
+            .start()
 
-        // Delete temp file
-        Files.deleteIfExists(output)
-
-        return bytes
-    }
-
-    private fun runCommand(command: String) {
-        val os = System.getProperty("os.name").lowercase()
-        val builder =
-        if ("win" in os)
-             ProcessBuilder("cmd.exe", "/c", command) // Windows
-        else ProcessBuilder("sh", "-c", command) // Unix like systems
-        builder.redirectOutput(ProcessBuilder.Redirect.DISCARD)
-        val p = builder.start()
-        if (!p.waitFor(Duration.ofSeconds(30))) {
-            p.destroyForcibly()
-            throw IOException("Ffmpeg process timed out")
+        val outputFuture = CompletableFuture.supplyAsync {
+            process.inputStream.use { it.readBytes() }
         }
-        p.exitValue().let { code ->
-            if (code != 0) {
-                throw IOException("Ffmpeg failed with exit code $code")
+
+        try {
+            if (!process.waitFor(30, TimeUnit.SECONDS)) {
+                process.destroyForcibly()
+                throw IOException("FFmpeg process timed out while decoding '$input'")
             }
+
+            val bytes = try {
+                outputFuture.get(5, TimeUnit.SECONDS)
+            } catch (exception: ExecutionException) {
+                throw IOException("Could not read FFmpeg output for '$input'", exception.cause ?: exception)
+            } catch (exception: TimeoutException) {
+                throw IOException("Timed out while reading FFmpeg output for '$input'", exception)
+            }
+
+            if (process.exitValue() != 0) {
+                throw IOException("FFmpeg failed with exit code ${process.exitValue()} for '$input'")
+            }
+            if (bytes.isEmpty()) {
+                throw IOException("FFmpeg produced no audio data for '$input'")
+            }
+
+            val frameSize = context.channels * 2 // signed 16-bit PCM
+            if (bytes.size % frameSize != 0) {
+                throw IOException("FFmpeg produced unaligned PCM data (${bytes.size} bytes) for '$input'")
+            }
+
+            return bytes
+        } finally {
+            if (process.isAlive) process.destroyForcibly()
+            runCatching { process.inputStream.close() }
         }
     }
 
     override fun equals(other: Any?): Boolean {
-        return other is FfmpegFileDecoder && this.ffmpegPath == other.ffmpegPath
+        return other is FfmpegFileDecoder && ffmpegPath == other.ffmpegPath && alwaysPrefer == other.alwaysPrefer
     }
 
-    override fun hashCode(): Int {
-        return ffmpegPath.hashCode()
-    }
-
-    companion object {
-        private const val COMMAND = "%s -i %s -f s16le -c:a pcm_s16le -y %s"
-    }
+    override fun hashCode(): Int = 31 * ffmpegPath.hashCode() + alwaysPrefer.hashCode()
 }

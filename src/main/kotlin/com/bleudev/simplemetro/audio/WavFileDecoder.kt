@@ -9,48 +9,64 @@ import java.nio.ByteOrder
 import javax.sound.sampled.AudioSystem
 
 internal object WavFileDecoder : AudioFileDecoder {
-    override fun canDecode(input: File): Boolean {
-        return input.extension == "wav"
-    }
+    override fun canDecode(input: File): Boolean = input.extension.equals("wav", ignoreCase = true)
 
-    override fun priority(): Int = 999 // If there's any more universal decoder we'll use this one, it's always better
+    override fun priority(): Int = 999
 
     override fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
-        SMetro.LOGGER.info("Decoding $input with wav file decoder")
-        val samples = AudioSystem.getAudioInputStream(input).use { source ->
-            val channels = source.format.channels
-            if (channels !in 1..8) {
-                throw IOException("Unsupported WAV channel count: $channels")
+        SMetro.LOGGER.info("Decoding $input with wav file decoder for $context")
+
+        return AudioSystem.getAudioInputStream(input).use { source ->
+            val sourceChannels = source.format.channels
+            if (sourceChannels !in 1..8) {
+                throw IOException("Unsupported WAV channel count: $sourceChannels")
             }
-            val frameSize = channels * 2
-            val targetFormat = defaultAudioFormat(channels)
+
+            // Normalize sample rate and sample representation, but retain the source channel count.
+            val targetFormat = defaultAudioFormat(sourceChannels)
             AudioSystem.getAudioInputStream(targetFormat, source).use { converted ->
                 val bytes = converted.readAllBytes()
-                val usableBytes = bytes.size - (bytes.size % frameSize)
+                val sourceFrameSize = sourceChannels * 2
+                val usableBytes = bytes.size - bytes.size % sourceFrameSize
                 if (usableBytes == 0) throw IOException("WAV file contains no audio samples")
 
-                val interleaved = ByteArray(usableBytes / 2)
+                val inputSamples = ShortArray(usableBytes / 2)
                 ByteBuffer.wrap(bytes, 0, usableBytes)
                     .order(ByteOrder.LITTLE_ENDIAN)
-                    .get(interleaved)
+                    .asShortBuffer()
+                    .get(inputSamples)
 
-                if (channels == 1) {
-                    interleaved
-                } else {
-                    ByteArray(interleaved.size / channels) { frame ->
-                        var sum = 0L
-                        for (channel in 0 until channels) {
-                            sum += interleaved[frame * channels + channel].toLong()
+                val frameCount = usableBytes / sourceFrameSize
+                val output = ByteBuffer.allocate(frameCount * context.channels * 2)
+                    .order(ByteOrder.LITTLE_ENDIAN)
+
+                repeat(frameCount) { frame ->
+                    val offset = frame * sourceChannels
+                    when (context) {
+                        AudioFileDecoder.AudioContext.SERVER -> {
+                            // Simple Voice Chat consumes mono samples.
+                            var sum = 0L
+                            for (channel in 0 until sourceChannels) {
+                                sum += inputSamples[offset + channel].toLong()
+                            }
+                            output.putShort((sum / sourceChannels).toShort())
                         }
-                        (sum / channels).toByte().coerceIn(Byte.MIN_VALUE, Byte.MAX_VALUE)
+
+                        AudioFileDecoder.AudioContext.CLIENT -> {
+                            // Minecraft's stream is declared stereo: duplicate mono or preserve L/R.
+                            val left = inputSamples[offset]
+                            val right = if (sourceChannels == 1) left else inputSamples[offset + 1]
+                            output.putShort(left)
+                            output.putShort(right)
+                        }
                     }
                 }
+
+                output.array()
             }
         }
-        return samples
     }
 
-    override fun equals(other: Any?): Boolean {
-        return other is WavFileDecoder
-    }
+    override fun equals(other: Any?): Boolean = other is WavFileDecoder
+    override fun hashCode(): Int = WavFileDecoder::class.java.hashCode()
 }

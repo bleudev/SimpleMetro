@@ -7,13 +7,14 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.util.concurrent.ConcurrentHashMap
 
 object AudioFileDecoders {
     private const val MAX_BYTES = 32 * 1024 * 1024
 
     private val decoders = hashSetOf<AudioFileDecoder>()
     private val dynamicDecoders = arrayListOf<() -> AudioFileDecoder?>()
-    private val waveCache = hashMapOf<File, CachedWave>()
+    private val waveCache = ConcurrentHashMap<Pair<File, AudioFileDecoder.AudioContext>, CachedWave>()
 
     private fun getAllDecoders(): Iterable<AudioFileDecoder> {
         return if (dynamicDecoders.isEmpty()) decoders else {
@@ -28,7 +29,7 @@ object AudioFileDecoders {
     }
 
     fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
-        SMetro.LOGGER.info("Decoding $input audio file")
+        SMetro.LOGGER.info("Decoding $input audio file for $context")
         val path = input.toPath()
         val modifiedAt = Files.getLastModifiedTime(path).toMillis()
         val size = Files.size(path)
@@ -36,19 +37,23 @@ object AudioFileDecoders {
             throw IOException("Audio file has an invalid size: $size bytes")
         }
 
-        waveCache[input]?.let { cached ->
+        // CLIENT is stereo and SERVER is mono, so their decoded data must not share a cache entry.
+        val cacheKey = input to context
+        waveCache[cacheKey]?.let { cached ->
             if (cached.modifiedAt == modifiedAt && cached.size == size) return cached.samples
         }
 
         val decoder = getDecoderOrNull(input)
             ?: throw IOException("Decoder for audio file with ${input.extension.uppercase()} format was not found")
         val samples = decoder.decode(input, context)
-        waveCache[input] = CachedWave(modifiedAt, size, samples)
+        waveCache[cacheKey] = CachedWave(modifiedAt, size, samples)
         return samples
     }
+
     fun decodeShort(input: File, context: AudioFileDecoder.AudioContext): ShortArray {
         val bytes = decode(input, context)
-        val shorts = ShortArray(bytes.size / 2) // YouTube Shorts???
+        if (bytes.size % 2 != 0) throw IOException("PCM data has an odd byte count: ${bytes.size}")
+        val shorts = ShortArray(bytes.size / 2)
         ByteBuffer.wrap(bytes)
             .order(ByteOrder.LITTLE_ENDIAN)
             .asShortBuffer()
@@ -56,20 +61,19 @@ object AudioFileDecoders {
         return shorts
     }
 
-    fun canDecode(input: File): Boolean {
-        return getAllDecoders().any { it.canDecode(input) }
-    }
+    fun canDecode(input: File): Boolean = getAllDecoders().any { it.canDecode(input) }
 
     fun register(decoder: AudioFileDecoder) {
         decoders.add(decoder)
     }
+
     fun registerDynamic(provider: () -> AudioFileDecoder?) {
         dynamicDecoders.add(provider)
     }
 
     fun registerDefault() {
         register(WavFileDecoder)
-        SMetroOptions.getInstance() // Create options file
+        SMetroOptions.getInstance()
         registerDynamic {
             val opt = SMetroOptions.getInstance().ffmpeg
             val path = opt.path
@@ -85,12 +89,12 @@ object AudioFileDecoders {
         val samples: ByteArray,
     ) {
         override fun equals(other: Any?): Boolean {
-            return (this === other) || (
-                    other is CachedWave &&
-                    this.modifiedAt == other.modifiedAt &&
-                    this.size == other.size &&
+            return this === other || (
+                other is CachedWave &&
+                    modifiedAt == other.modifiedAt &&
+                    size == other.size &&
                     samples.contentEquals(other.samples)
-                    )
+                )
         }
 
         override fun hashCode(): Int {
