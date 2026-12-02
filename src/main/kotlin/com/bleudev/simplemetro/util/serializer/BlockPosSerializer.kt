@@ -1,4 +1,4 @@
-package com.bleudev.simplemetro.config.obj
+package com.bleudev.simplemetro.util.serializer
 
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.IntArraySerializer
@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos
 
 object BlockPosSerializer : KSerializer<BlockPos> {
     override val descriptor: SerialDescriptor
-        get() = SerialDescriptor("BlockPos", IntArraySerializer().descriptor)
+        get() = SerialDescriptor("net.minecraft.core.BlockPos", IntArraySerializer().descriptor)
 
     override fun serialize(encoder: Encoder, value: BlockPos) {
         ListSerializer(Int.serializer()).serialize(encoder, listOf(value.x, value.y, value.z))

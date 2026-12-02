@@ -1,6 +1,7 @@
 package com.bleudev.simplemetro.announcement
 
 import com.bleudev.simplemetro.SMetro
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.config.SMetroInfo
 import com.bleudev.simplemetro.config.obj.Announcements
 import com.bleudev.simplemetro.custom.network.protocol.common.custom.ClientboundStationAnnouncement
@@ -156,19 +157,20 @@ object ServerAnnouncementTracker {
     }
 
     private fun tryBroadcast(player: ServerPlayer, info: SMetroInfo, dimension: Identifier, stationId: Int, lineId: Int?, type: Announcements.AnnouncementType) {
-        val ids = AnnouncementResolver.resolve(info, stationId, lineId, type)
-        if (ids.isNotEmpty()) broadcast(player, dimension, ids)
+        val (files, effects) = AnnouncementResolver.resolve(info, stationId, lineId, type)
+        if (files.isNotEmpty()) broadcast(player, dimension, files, *effects.toTypedArray())
     }
 
-    private fun broadcast(player: ServerPlayer, dimension: Identifier, announcementIds: List<String>) {
-        if (announcementIds.isEmpty()) return
-        if (AnnouncementTransportState.playWithSVC(player, announcementIds)) return
-        player.sendPacket(ClientboundStationAnnouncement(dimension, announcementIds))
+    private fun broadcast(player: ServerPlayer, dimension: Identifier, announcementFiles: List<String>,
+                          vararg postEffects: AudioPostEffect) {
+        if (announcementFiles.isEmpty()) return
+        if (AnnouncementTransportState.playWithSVC(player, announcementFiles, *postEffects)) return
+        player.sendPacket(ClientboundStationAnnouncement(dimension, announcementFiles, postEffects.toList()))
     }
 
     private fun stopAllAnnouncements(player: ServerPlayer, dimension: Identifier) {
         AnnouncementTransportState.stop(player)
-        player.sendPacket(ClientboundStationAnnouncement(dimension, emptyList()))
+        player.sendPacket(ClientboundStationAnnouncement(dimension, emptyList(), listOf()))
     }
 
     private const val OFF_TRACK_GRACE_TICKS = 8

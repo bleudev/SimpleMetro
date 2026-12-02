@@ -2,6 +2,7 @@ package com.bleudev.simplemetro.announcement.client
 
 import com.bleudev.simplemetro.SMetro
 import com.bleudev.simplemetro.announcement.AnnouncementResolver
+import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.client.storage.MetroClientStorage
 import com.bleudev.simplemetro.config.SMetroInfo
 import com.bleudev.simplemetro.config.obj.Announcements
@@ -23,11 +24,13 @@ object StationAnnouncementClient {
             Announcements.AnnouncementType.ARRIVAL -> event.stationId
             Announcements.AnnouncementType.DEPARTURE -> event.announcementStationId
         } ?: return
-        playFiles(AnnouncementResolver.resolve(SMetroInfo.getInstance(dimension), stationId, event.lineId, event.type))
+        val (files, effects) = AnnouncementResolver.resolve(SMetroInfo.getInstance(dimension), stationId, event.lineId, event.type)
+        playFiles(files, *effects.toTypedArray())
     }
 
-    fun playServer(announcementIds: List<String>) {
-        if (announcementIds.isEmpty()) stop() else playFiles(announcementIds)
+    fun playServer(announcementIds: List<String>,
+                   vararg postEffects: AudioPostEffect) {
+        if (announcementIds.isEmpty()) stop() else playFiles(announcementIds, *postEffects)
     }
 
     fun stop() {
@@ -37,15 +40,16 @@ object StationAnnouncementClient {
 
     private fun shouldPlayLocally(): Boolean = !isModOnServer
 
-    private fun playFiles(announcementIds: List<String>) {
-        if (announcementIds.isEmpty()) return
+    private fun playFiles(announcementFiles: List<String>,
+                          vararg postEffects: AudioPostEffect) {
+        if (announcementFiles.isEmpty()) return
 
         val directory = SMetroInfo.announcementsDirectory.toAbsolutePath().normalize()
-        val paths = ArrayList<Path>(announcementIds.size)
-        for ((index, announcementId) in announcementIds.withIndex()) {
-            val file = directory.resolve("$announcementId.wav").normalize()
+        val paths = ArrayList<Path>(announcementFiles.size)
+        for ((index, file) in announcementFiles.withIndex()) {
+            val file = directory.resolve(file).normalize()
             if (file.parent != directory || !Files.isRegularFile(file)) {
-                SMetro.LOGGER.debug("Station announcement WAV is missing on the client: {}", file)
+                SMetro.LOGGER.debug("Station announcement file is missing on the client: {}", file)
                 if (index == 0) return
                 continue
             }
@@ -55,12 +59,12 @@ object StationAnnouncementClient {
 
         try {
             val soundManager = Minecraft.getInstance().soundManager
-            val sound = AnnouncementSoundInstance(paths)
+            val sound = AnnouncementSoundInstance(paths, *postEffects)
             activeSound?.let(soundManager::stop)
             activeSound = sound
             soundManager.play(sound)
         } catch (exception: Exception) {
-            SMetro.LOGGER.warn("Could not play station announcement sequence {}", announcementIds, exception)
+            SMetro.LOGGER.warn("Could not play station announcement sequence {}", announcementFiles, exception)
         }
     }
 }

@@ -1,5 +1,6 @@
-package com.bleudev.simplemetro.config.obj
+package com.bleudev.simplemetro.util.serializer
 
+import com.bleudev.simplemetro.config.obj.MetroStation
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -8,7 +9,7 @@ import kotlinx.serialization.encoding.Encoder
 
 object StationStatusSerializer : KSerializer<MetroStation.Status> {
     override val descriptor: SerialDescriptor
-        get() = SerialDescriptor("MetroStation.Status", String.serializer().descriptor)
+        get() = SerialDescriptor("com.bleudev.simplemetro.config.obj.MetroStation.Status", String.serializer().descriptor)
 
     override fun serialize(encoder: Encoder, value: MetroStation.Status) {
         String.serializer().serialize(encoder, value.serializedName)

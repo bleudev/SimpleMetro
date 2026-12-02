@@ -1,5 +1,7 @@
 package com.bleudev.simplemetro
 
+import com.bleudev.simplemetro.audio.AudioFileDecoders
+import com.bleudev.simplemetro.audio.AudioPostEffects
 import com.bleudev.simplemetro.custom.SMetroPacketPayloads
 import kotlinx.serialization.json.Json
 import net.fabricmc.api.ModInitializer
@@ -10,6 +12,8 @@ import org.slf4j.LoggerFactory
 class SMetro : ModInitializer {
     override fun onInitialize() {
         SMetroPacketPayloads.initialize()
+        AudioFileDecoders.registerDefault()
+        AudioPostEffects.registerDefaults()
     }
 
     companion object {

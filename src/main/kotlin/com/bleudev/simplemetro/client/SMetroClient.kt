@@ -74,7 +74,7 @@ class SMetroClient : ClientModInitializer {
         }
 
         listen(ClientboundStationAnnouncement) {
-            StationAnnouncementClient.playServer(it.announcementIds)
+            StationAnnouncementClient.playServer(it.announcementIds, *it.postEffects.toTypedArray())
         }
 
         HudElementRegistry.addLast(SMetro.resolve("layer/table")) { e, _ ->

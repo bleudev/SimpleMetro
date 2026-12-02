@@ -2,6 +2,8 @@
 
 package com.bleudev.simplemetro.config.obj
 
+import com.bleudev.simplemetro.util.serializer.BlockPosSerializer
+import com.bleudev.simplemetro.util.serializer.StationStatusSerializer
 import io.netty.buffer.ByteBuf
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
