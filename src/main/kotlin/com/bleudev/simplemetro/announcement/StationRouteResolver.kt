@@ -77,14 +77,14 @@ object StationRouteResolver {
         val sourcePos = Vec3.atCenterOf(source.pos)
 
         for (line in info.lines) {
-            for (startIndex in line.stations.indices.filter { line.stations[it] == fromStationId }) {
+            for (startIndex in line.stationsWithLoop.indices.filter { line.stationsWithLoop[it] == fromStationId }) {
                 for (direction in intArrayOf(-1, 1)) {
                     var index = startIndex + direction
                     val points = ArrayList<Vec3>()
                     points.add(sourcePos)
 
-                    while (index in line.stations.indices) {
-                        val stationId = line.stations[index]
+                    while (index in line.stationsWithLoop.indices) {
+                        val stationId = line.stationsWithLoop[index]
                         val station = stationsById[stationId] ?: break
                         points.add(Vec3.atCenterOf(station.pos))
 
@@ -140,14 +140,14 @@ object StationRouteResolver {
         val stationsById = info.stations.associateBy { it.id }
         val source = stationsById[fromStationId] ?: return false
 
-        for (startIndex in line.stations.indices.filter { line.stations[it] == fromStationId }) {
+        for (startIndex in line.stationsWithLoop.indices.filter { line.stationsWithLoop[it] == fromStationId }) {
             val points = ArrayList<Vec3>()
             points.add(Vec3.atCenterOf(source.pos))
             var index = startIndex + direction
             var foundTarget = false
 
-            while (index in line.stations.indices) {
-                val station = stationsById[line.stations[index]] ?: break
+            while (index in line.stationsWithLoop.indices) {
+                val station = stationsById[line.stationsWithLoop[index]] ?: break
                 points.add(Vec3.atCenterOf(station.pos))
                 if (station.id == toStationId) {
                     foundTarget = true

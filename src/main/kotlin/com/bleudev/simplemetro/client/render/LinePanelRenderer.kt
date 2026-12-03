@@ -200,7 +200,7 @@ internal object LinePanelRenderer {
         val nextId = storage.nextVisibleStation
         val nextState = nextId?.let(scheme.stations::get)?.takeUnless { it.status.invisible }
 
-        var routeIds = sourceLine?.stations.orEmpty().filter { id ->
+        var routeIds = sourceLine?.stationsWithLoop.orEmpty().filter { id ->
             scheme.stations[id]?.status?.invisible != true
         }
         val startIndex = routeIds.indexOf(currentId)

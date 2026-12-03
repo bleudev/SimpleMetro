@@ -36,7 +36,7 @@ internal class MetroSchemeExtractor private constructor() {
 
         val lmap = info.lines.associateBy { it.id }
         for (line in lmap.values) {
-            val all = line.stations.mapNotNull { stations[it] }
+            val all = line.stationsWithLoop.mapNotNull { stations[it] }
             val visible = all.filterNot { it.status.invisible }
 
             for ((s1, s2) in all.zipWithNext()) {
@@ -85,7 +85,7 @@ internal class MetroSchemeExtractor private constructor() {
 
             for (lineId in si.lines.map { it.id }.distinct()) {
                 val line = lmap[lineId] ?: continue
-                val startIndices = line.stations.indices.filter { line.stations[it] == i }
+                val startIndices = line.stationsWithLoop.indices.filter { line.stationsWithLoop[it] == i }
 
                 for (startIndex in startIndices) {
                     for (direction in intArrayOf(-1, 1)) {
@@ -93,8 +93,8 @@ internal class MetroSchemeExtractor private constructor() {
                         val previousPos = si.pos
                         var distance = 0.0
 
-                        while (index in line.stations.indices) {
-                            val station = stations[line.stations[index]] ?: break
+                        while (index in line.stationsWithLoop.indices) {
+                            val station = stations[line.stationsWithLoop[index]] ?: break
                             distance += sqrt(previousPos.distSqr(station.pos))
                             if (station.id == j && (bestDistance == null || distance < bestDistance)) {
                                 bestDistance = distance

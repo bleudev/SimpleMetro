@@ -225,15 +225,15 @@ class LinePanelExtractor private constructor() {
         val seen = hashSetOf<Triple<Int, Int, Int>>()
 
         for (line in info.lines) {
-            for (startIndex in line.stations.indices.filter { line.stations[it] == fromStationId }) {
+            for (startIndex in line.stationsWithLoop.indices.filter { line.stationsWithLoop[it] == fromStationId }) {
                 for (direction in intArrayOf(-1, 1)) {
                     var index = startIndex + direction
                     val points = ArrayList<Vec3>()
                     val source = stationsById[fromStationId] ?: continue
                     points.add(Vec3.atCenterOf(source.pos))
 
-                    while (index in line.stations.indices) {
-                        val stationId = line.stations[index]
+                    while (index in line.stationsWithLoop.indices) {
+                        val stationId = line.stationsWithLoop[index]
                         val station = stationsById[stationId] ?: break
                         points.add(Vec3.atCenterOf(station.pos))
 
