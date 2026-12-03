@@ -74,11 +74,9 @@ internal class MetroSchemeExtractor private constructor() {
         matrix.fill { i, j ->
             val si = stations[i] ?: return@fill null
 
-            if (si.status.invisible) return@fill null
             if (i == j) return@fill 0.0
 
             val sj = stations[j] ?: return@fill null
-            if (sj.status.invisible) return@fill null
 
             val isTransfer = j in si.transfers || i in sj.transfers
             var bestDistance: Double? = if (isTransfer) sqrt(si.pos.distSqr(sj.pos)) else null
@@ -89,22 +87,17 @@ internal class MetroSchemeExtractor private constructor() {
 
                 for (startIndex in startIndices) {
                     for (direction in intArrayOf(-1, 1)) {
-                        var index = startIndex + direction
-                        var previousPos = si.pos
+                        val index = startIndex + direction
+                        val previousPos = si.pos
                         var distance = 0.0
 
                         while (index in line.stations.indices) {
                             val station = stations[line.stations[index]] ?: break
                             distance += sqrt(previousPos.distSqr(station.pos))
-                            previousPos = station.pos
-
-                            if (!station.status.invisible) {
-                                if (station.id == j && (bestDistance == null || distance < bestDistance)) {
-                                    bestDistance = distance
-                                }
-                                break
+                            if (station.id == j && (bestDistance == null || distance < bestDistance)) {
+                                bestDistance = distance
                             }
-                            index += direction
+                            break
                         }
                     }
                 }
@@ -125,7 +118,7 @@ internal class MetroSchemeExtractor private constructor() {
 
         fun selectedStation(id: Int) {
             val st = state.stations[id]
-            if (st != null) {
+            if (st != null && !st.status.invisible) {
                 val col = if (from != null && to != null && path == null) SELECT_FAIL_COLOR else SELECT_COLOR
                 stations[id] = StationRenderState(id, st.pos, "", listOf(StationLineRenderState(-1, "", col)), listOf(), MetroStation.Status.OPEN)
             }

@@ -21,7 +21,7 @@ internal abstract class XaeroCommonSchemeRenderer {
         var hovered: Int? = null
         for (station in renderState.stations.values) {
             drawStation(extractor, station, false)
-            if (extractor.mousePos().distanceSqr(extractor.drawPos(station.pos)) <= 25) {
+            if (!station.status.invisible && extractor.mousePos().distanceSqr(extractor.drawPos(station.pos)) <= 25) {
                 hovered = station.id
             }
         }
