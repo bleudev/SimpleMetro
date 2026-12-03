@@ -37,11 +37,14 @@ internal class MetroSchemeExtractor private constructor() {
         val lmap = info.lines.associateBy { it.id }
         for (line in lmap.values) {
             for ((cr, nx) in line.stations.zipWithNext()) {
+                val s1 = stations[cr]!!
+                val s2 = stations[nx]!!
                 // Extract connections
-                connections.add(ConnectionRenderState(stations[cr]!!.pos, stations[nx]!!.pos, line.color))
+                val open = s1.status.open || s2.status.open
+                connections.add(ConnectionRenderState(s1.pos, s2.pos, if (open) line.color else TextColor.GRAY.value))
                 // Extract station lines
-                stations[cr] = stations[cr]!!.addLine(line)
-                stations[nx] = stations[nx]!!.addLine(line)
+                stations[cr] = s1.addLine(line)
+                stations[nx] = s2.addLine(line)
             }
         }
 
@@ -203,7 +206,6 @@ internal class MetroSchemeExtractor private constructor() {
         val status: MetroStation.Status
     ) {
         val schemeColors: List<Int> get() = if (lines.isEmpty()) listOf(ARGB.white(.9f)) else lines.map { ARGB.color(.9f, it.color) }
-        val whiteColor: Int get() = ARGB.color(.9f, 0xffffff)
         val grayColor: Int get() = ARGB.color(.9f, TextColor.GRAY.value)
 
         fun addLine(line: MetroLine): StationRenderState {
@@ -212,9 +214,7 @@ internal class MetroSchemeExtractor private constructor() {
             return copy(lines = updatedLines)
         }
     }
-    data class ConnectionRenderState(val pos1: BlockPos, val pos2: BlockPos, val color: Int) {
-        val argbColor: Int get() = ARGB.color(.8f, color)
-    }
+    data class ConnectionRenderState(val pos1: BlockPos, val pos2: BlockPos, val color: Int)
 
     data class SchemeRenderState(val stations: Map<Int, StationRenderState>, val connections: List<ConnectionRenderState>)
     
