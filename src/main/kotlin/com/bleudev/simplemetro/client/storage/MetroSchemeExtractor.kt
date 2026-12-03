@@ -36,15 +36,17 @@ internal class MetroSchemeExtractor private constructor() {
 
         val lmap = info.lines.associateBy { it.id }
         for (line in lmap.values) {
-            for ((cr, nx) in line.stations.zipWithNext()) {
-                val s1 = stations[cr]!!
-                val s2 = stations[nx]!!
+            val all = line.stations.mapNotNull { stations[it] }
+            val visible = all.filterNot { it.status.invisible }
+
+            for ((s1, s2) in all.zipWithNext()) {
                 // Extract connections
-                val open = s1.status.open || s2.status.open
+                val ind = visible.indexOf(s1)
+                val open = s1.status.open || (ind < visible.size-1 && visible[ind+1].status.open)
                 connections.add(ConnectionRenderState(s1.pos, s2.pos, if (open) line.color else TextColor.GRAY.value))
                 // Extract station lines
-                stations[cr] = s1.addLine(line)
-                stations[nx] = s2.addLine(line)
+                stations[s1.id] = s1.addLine(line)
+                stations[s2.id] = s2.addLine(line)
             }
         }
 
