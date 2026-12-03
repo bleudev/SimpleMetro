@@ -204,9 +204,8 @@ internal class MetroSchemeExtractor private constructor() {
         val grayColor: Int get() = ARGB.color(.9f, TextColor.GRAY.value)
 
         fun addLine(line: MetroLine): StationRenderState {
-            val updatedLines = lines.filterNot { it.id == line.id } +
-                StationLineRenderState(line.id, line.name, line.color)
-            return copy(lines = updatedLines)
+            return if (lines.any { it.id == line.id }) this
+            else copy(lines = lines + StationLineRenderState(line.id, line.name, line.color))
         }
     }
     data class ConnectionRenderState(val pos1: BlockPos, val pos2: BlockPos, val color: Int)

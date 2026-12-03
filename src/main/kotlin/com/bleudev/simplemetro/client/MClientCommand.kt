@@ -9,6 +9,7 @@ import com.bleudev.simplemetro.util.SuggestionContext
 import com.bleudev.simplemetro.util.isModOnServer
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.Message
+import com.mojang.brigadier.arguments.BoolArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
@@ -377,6 +378,25 @@ object MClientCommand {
                                 }
                                 addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
                                     it.stations = st
+                                    it
+                                }.also {
+                                    if (it == 1) {
+                                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                                    } else {
+                                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                                    }
+                                }
+                            }
+                        )
+                    )
+                    .then(ClientCommands
+                        .literal("looped")
+                        .then(ClientCommands
+                            .argument("looped", BoolArgumentType.bool())
+                            .executes { ctx ->
+                                val value = BoolArgumentType.getBool(ctx, "looped")
+                                addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
+                                    it.looped = value
                                     it
                                 }.also {
                                     if (it == 1) {
