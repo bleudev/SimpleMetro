@@ -51,7 +51,6 @@ public class GuiMapMixin {
 
     @WrapMethod(method = "mouseClicked")
     private boolean customMouseClick(MouseButtonEvent event, boolean doubleClick, Operation<Boolean> original) {
-        boolean var1 = original.call(event, doubleClick);
-        return XaeroMapSchemeRenderer.mouseClicked$com_bleudev_simplemetro(event, doubleClick) || var1;
+        return XaeroMapSchemeRenderer.mouseClicked$com_bleudev_simplemetro(event, doubleClick) || original.call(event, doubleClick);
     }
 }

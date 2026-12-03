@@ -96,6 +96,7 @@ data class SMetroInfo(val stations: List<MetroStation> = listOf(), val lines: Li
 
         @Environment(EnvType.CLIENT)
         fun endSync(inst: Map<Identifier, SMetroInfo>) {
+            if (syncedDimensionMap == inst) return
             syncedDimensionMap = inst
             MetroSchemeExtractor.rebuild(inst)
         }
