@@ -1,6 +1,5 @@
 package com.bleudev.simplemetro.audio
 
-import com.bleudev.simplemetro.SMetro
 import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.config.SMetroOptions
 import java.io.File
@@ -30,7 +29,6 @@ object AudioFileDecoders {
     }
 
     private fun rawDecode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
-        SMetro.LOGGER.info("Decoding $input audio file for $context")
         val path = input.toPath()
         val modifiedAt = Files.getLastModifiedTime(path).toMillis()
         val size = Files.size(path)

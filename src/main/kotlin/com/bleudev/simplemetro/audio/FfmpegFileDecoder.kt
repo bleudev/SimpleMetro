@@ -1,6 +1,5 @@
 package com.bleudev.simplemetro.audio
 
-import com.bleudev.simplemetro.SMetro
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CompletableFuture
@@ -17,8 +16,6 @@ internal class FfmpegFileDecoder(
     override fun priority(): Int = if (alwaysPrefer) Int.MAX_VALUE else 0
 
     override fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
-        SMetro.LOGGER.info("Decoding $input with ffmpeg file decoder for $context")
-
         val process = ProcessBuilder(
             ffmpegPath.toString(),
             "-hide_banner",

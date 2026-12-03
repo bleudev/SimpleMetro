@@ -10,7 +10,6 @@ import de.maxhenkel.voicechat.api.VoicechatServerApi
 import de.maxhenkel.voicechat.api.audiochannel.AudioPlayer
 import de.maxhenkel.voicechat.api.audiochannel.StaticAudioChannel
 import net.minecraft.server.level.ServerPlayer
-import java.nio.file.Files
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
@@ -46,7 +45,7 @@ class SVCCompatImpl(private val serverApi: VoicechatServerApi) : SVCCompat {
         for (announcementFile in announcementFiles) {
             SMetro.LOGGER.info("Attemping to play: $announcementFile")
             val audioFile = directory.resolve(announcementFile).normalize()
-            if (audioFile.parent != directory || !Files.isRegularFile(audioFile)) return false
+            if (!audioFile.toFile().isFile) return false
             try {
                 parts.add(AudioFileDecoders.decodeShort(audioFile.toFile(), AudioFileDecoder.AudioContext.SERVER, *postEffects))
             } catch (exception: Exception) {

@@ -1,6 +1,5 @@
 package com.bleudev.simplemetro.audio
 
-import com.bleudev.simplemetro.SMetro
 import com.bleudev.simplemetro.audio.AudioFileDecoder.Companion.defaultAudioFormat
 import java.io.File
 import java.io.IOException
@@ -14,12 +13,10 @@ internal object WavFileDecoder : AudioFileDecoder {
     override fun priority(): Int = 999
 
     override fun decode(input: File, context: AudioFileDecoder.AudioContext): ByteArray {
-        SMetro.LOGGER.info("Decoding $input with wav file decoder for $context")
-
         return AudioSystem.getAudioInputStream(input).use { source ->
             val sourceChannels = source.format.channels
             if (sourceChannels !in 1..8) {
-                throw IOException("Unsupported WAV channel count: $sourceChannels")
+                throw IOException("Unsupported WAV channel count ($input): $sourceChannels")
             }
 
             // Normalize sample rate and sample representation, but retain the source channel count.
@@ -28,7 +25,7 @@ internal object WavFileDecoder : AudioFileDecoder {
                 val bytes = converted.readAllBytes()
                 val sourceFrameSize = sourceChannels * 2
                 val usableBytes = bytes.size - bytes.size % sourceFrameSize
-                if (usableBytes == 0) throw IOException("WAV file contains no audio samples")
+                if (usableBytes == 0) throw IOException("WAV file contains no audio samples ($input)")
 
                 val inputSamples = ShortArray(usableBytes / 2)
                 ByteBuffer.wrap(bytes, 0, usableBytes)

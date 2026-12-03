@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
-import java.nio.file.Files
 import java.nio.file.Path
 
 @Environment(EnvType.CLIENT)
@@ -48,7 +47,7 @@ object StationAnnouncementClient {
         val paths = ArrayList<Path>(announcementFiles.size)
         for ((index, file) in announcementFiles.withIndex()) {
             val file = directory.resolve(file).normalize()
-            if (file.parent != directory || !Files.isRegularFile(file)) {
+            if (!file.toFile().isFile) {
                 SMetro.LOGGER.debug("Station announcement file is missing on the client: {}", file)
                 if (index == 0) return
                 continue
