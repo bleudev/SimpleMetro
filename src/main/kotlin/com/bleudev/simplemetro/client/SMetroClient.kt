@@ -77,9 +77,7 @@ class SMetroClient : ClientModInitializer {
             StationAnnouncementClient.playServer(it.announcementIds, *it.postEffects.toTypedArray())
         }
 
-        HudElementRegistry.addLast(SMetro.resolve("layer/table")) { e, _ ->
-            LinePanelRenderer.extractRenderState(e)
-        }
+        HudElementRegistry.addLast(SMetro.resolve("layer/table"), LinePanelRenderer::extractRenderState)
 
         ClientTickEvents.END_LEVEL_TICK.register { level ->
             val player = Minecraft.getInstance().player

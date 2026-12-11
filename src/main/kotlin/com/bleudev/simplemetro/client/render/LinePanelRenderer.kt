@@ -12,9 +12,9 @@ import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ActiveTextCollector
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.TextAlignment
 import net.minecraft.client.gui.components.PlayerFaceExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
@@ -269,7 +269,7 @@ internal object LinePanelRenderer {
         if (!SMetroConfig.load().panel.shouldRender()) return
         val accent = state.line.color
 
-        extractor.blitSprite(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, x - 10, y - 10, PANEL_WIDTH + 15, PANEL_HEIGHT + 20)
+        extractor.blitSprite(GuiPipeline.TEXTURED, BG_TEXTURE, x - 10, y - 10, PANEL_WIDTH + 15, PANEL_HEIGHT + 20)
         extractor.fill(x + 1, y + 1, x + 4, y + PANEL_HEIGHT - 1, color(accent, alpha))
 
         val font = Minecraft.getInstance().font
@@ -509,7 +509,7 @@ internal object LinePanelRenderer {
             val pos = Mth.lerp(alpha, 0.0, maxPosition.toDouble())
             this.accept(TextAlignment.LEFT, left - pos.toInt(), textTop, parameters, message.visualOrderText);
         } else {
-            val textX = Mth.clamp(centerX, left + lineWidth / 2, right - lineWidth / 2);
+            val textX = centerX.coerceIn(left + lineWidth / 2, right - lineWidth / 2)
             this.accept(TextAlignment.CENTER, textX, textTop, parameters, message)
         }
 
