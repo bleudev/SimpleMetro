@@ -50,7 +50,7 @@ public class CommandSuggestionsMixin {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void extractTooltipIfNotHovered(GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci) {
+    private void extractTooltipIfNotHovered(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (shouldForceRenderTooltip(originalContents)) {
             Message tooltip = this.suggestionList.get(this.current).getTooltip();
             if (tooltip != null) {

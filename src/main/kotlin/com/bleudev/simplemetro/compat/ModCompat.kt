@@ -26,13 +26,15 @@ internal object ModCompat {
             this.ref = null
         }
 
-        fun <R> ifPresent(action: T.() -> R) {
+        fun <R> ifPresent(action: T.() -> R): R? {
             val rf = this.ref
-            if (this.present && rf != null ) {
+            return if (this.present && rf != null ) {
                 rf.action()
+            } else {
+                null
             }
         }
 
-        operator fun <R> invoke(action: T.() -> R) = ifPresent(action)
+        operator fun <R> invoke(action: T.() -> R): R? = ifPresent(action)
     }
 }

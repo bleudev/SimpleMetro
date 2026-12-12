@@ -36,11 +36,11 @@ public class GuiMapMixin {
     private MapProcessor mapProcessor;
 
     @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lxaero/map/graphics/ImprovedFramebuffer;bindDefaultFramebuffer(Lnet/minecraft/client/Minecraft;)V", shift = At.Shift.AFTER))
-    private void renderMetroScheme(GuiGraphicsExtractor guiGraphics, int scaledMouseX, int scaledMouseY, float delta, CallbackInfo ci) {
+    private void renderMetroScheme(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
         XaeroMapSchemeRenderer.extractRenderState$com_bleudev_simplemetro(
             guiGraphics,
-            scaledMouseX,
-            scaledMouseY,
+            guiGraphics.mouseX(),
+            guiGraphics.mouseY(),
             this.cameraX,
             this.cameraZ,
             this.scale <= 0f ? this.userScale : this.scale,

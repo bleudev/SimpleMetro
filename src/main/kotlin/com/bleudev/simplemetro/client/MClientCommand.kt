@@ -781,7 +781,8 @@ object MClientCommand {
         val base = sender.position
         val almostAns = when (this) {
             is WorldCoordinates -> Vec3(x.get(base.x), y.get(base.y), z.get(base.z))
-            is LocalCoordinates -> apply(base, sender.rotation)
+            is LocalCoordinates.XYZ -> apply(base, sender.rotation)
+            is LocalCoordinates.XZ -> apply(base, sender.rotation)
             else -> error("Coordinates is neither WorldCoordinates nor LocalCoordinates.")
         }
         return BlockPos.containing(almostAns)

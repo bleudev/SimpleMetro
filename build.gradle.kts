@@ -3,9 +3,9 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import java.net.URI
 
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
-    id("net.fabricmc.fabric-loom") version "1.18.4"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("net.fabricmc.fabric-loom") version "1.19.7"
     id("maven-publish")
 }
 
@@ -57,14 +57,14 @@ dependencies {
 
     implementation("maven.modrinth:xaeros-world-map:${project.property("xaeros_world_map")}")
     implementation("maven.modrinth:xaeros-minimap:${project.property("xaeros_minimap")}")
-    implementation(files("libs/xaerolib-fabric-26.3-1.7.17.jar"))
+    implementation(files("libs/xaerolib-fabric-26.4-1.8.12.jar"))
 
     implementation("maven.modrinth:yacl:${project.property("yacl")}")
-    implementation("maven.modrinth:modmenu:21.0.0")
+    implementation("maven.modrinth:modmenu:22.0.0-rc.1")
     compileOnly("maven.modrinth:simple-voice-chat:${project.property("simple_voice_chat")}")
 
     implementation("org.quiltmc.parsers:gson:0.3.1")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
 }
 
 tasks.processResources {
