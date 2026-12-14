@@ -415,9 +415,9 @@ object MClientCommand {
 
     private fun announcementsCommand(station: Boolean): LiteralArgumentBuilder<FabricClientCommandSource> {
         val command = ClientCommands.literal("announcements")
-        for ((name, setter) in Announcements.SETTERS) {
-             command.then(ClientCommands.literal(name)
-                 .then(announcementFileArgument()
+        fun setter(com: LiteralArgumentBuilder<FabricClientCommandSource>, name: String, setter: Announcements.Companion.AnnouncementSetter) {
+            com.then(ClientCommands.literal(name)
+                .then(announcementFileArgument()
                     .executes { ctx ->
                         val id = IntegerArgumentType.getInteger(ctx, "id")
                         val file = StringArgumentType.getString(ctx, "file")
@@ -456,40 +456,48 @@ object MClientCommand {
                         }
                     }
                 )
-                 .then(ClientCommands.literal("reset")
-                     .executes { ctx ->
-                         val id = IntegerArgumentType.getInteger(ctx, "id")
-                         if (station) {
-                             return@executes updateStation(id) {
-                                 val a = it.announcements
-                                 setter(a, null)
-                                 it.announcements = a
-                                 it
-                             }.also {
-                                 if (it == 1) {
-                                     ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                                 } else {
-                                     ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
-                                 }
-                             }
-                         } else {
-                             return@executes addOrUpdateLine(id) {
-                                 val a = it.announcements
-                                 setter(a, null)
-                                 it.announcements = a
-                                 it
-                             }.also {
-                                 if (it == 1) {
-                                     ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
-                                 } else {
-                                     ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
-                                 }
-                             }
-                         }
-                     }
-                 )
-             )
+                .then(ClientCommands.literal("reset")
+                    .executes { ctx ->
+                        val id = IntegerArgumentType.getInteger(ctx, "id")
+                        if (station) {
+                            return@executes updateStation(id) {
+                                val a = it.announcements
+                                setter(a, null)
+                                it.announcements = a
+                                it
+                            }.also {
+                                if (it == 1) {
+                                    ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                                } else {
+                                    ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                                }
+                            }
+                        } else {
+                            return@executes addOrUpdateLine(id) {
+                                val a = it.announcements
+                                setter(a, null)
+                                it.announcements = a
+                                it
+                            }.also {
+                                if (it == 1) {
+                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                                } else {
+                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                                }
+                            }
+                        }
+                    }
+                ))
         }
+
+        for ([name, setter] in Announcements.SETTERS) {
+             setter(command, name, setter)
+        }
+        val command1 = ClientCommands.literal("status")
+        for ([name, setter] in Announcements.STATUS_SETTERS) {
+            setter(command1, name, setter)
+        }
+        command.then(command1)
 
         command.then(ClientCommands
             .literal("effects")

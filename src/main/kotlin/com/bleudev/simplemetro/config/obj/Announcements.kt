@@ -68,10 +68,15 @@ data class Announcements(
             ::fromOptionals
         )
 
-        val SETTERS: Map<String, (Announcements, String?) -> Unit> = mapOf(
+        typealias AnnouncementSetter = (Announcements, String?) -> Unit
+
+        val SETTERS: Map<String, AnnouncementSetter> = mapOf(
             "station_name" to Announcements::stationName::set,
             "current_station" to Announcements::currentStation::set,
             "next_station" to Announcements::nextStation::set,
-        ).plus(MetroStation.Status.entries.toList().map { it.name.lowercase() to { a, v -> a.statuses[it] = v } })
+        )
+
+        val STATUS_SETTERS: Map<String, AnnouncementSetter> =
+            MetroStation.Status.entries.toList().associate { it.name.lowercase() to { a, v -> a.statuses[it] = v } }
     }
 }
