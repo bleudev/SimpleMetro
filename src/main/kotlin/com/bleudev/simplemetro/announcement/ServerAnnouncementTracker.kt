@@ -78,7 +78,7 @@ object ServerAnnouncementTracker {
             )
             if (current != null) {
                 val lineId = states[player.uuid]?.lineId
-                tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVAL)
+                tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVE)
             }
             return
         }
@@ -100,7 +100,7 @@ object ServerAnnouncementTracker {
                     val lineId = route?.lineId ?: previous.lineId
                     val targetStationId = route?.nextStationId ?: previous.nextStationId
                     targetStationId?.let { nextId ->
-                        tryBroadcast(player, info, dimension, nextId, lineId, Announcements.AnnouncementType.DEPARTURE)
+                        tryBroadcast(player, info, dimension, nextId, lineId, Announcements.AnnouncementType.NEXT)
                     }
 
                     states[player.uuid] = PlayerState(
@@ -118,7 +118,7 @@ object ServerAnnouncementTracker {
 
                 current != null -> {
                     val lineId = states[player.uuid]?.lineId
-                    tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVAL)
+                    tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVE)
                 }
             }
         }

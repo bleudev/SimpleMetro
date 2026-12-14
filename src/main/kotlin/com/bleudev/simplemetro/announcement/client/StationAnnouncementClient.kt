@@ -20,8 +20,8 @@ object StationAnnouncementClient {
     fun play(dimension: Identifier, event: MetroClientStorage.StationEvent) {
         if (!shouldPlayLocally()) return
         val stationId = when (event.type) {
-            Announcements.AnnouncementType.ARRIVAL -> event.stationId
-            Announcements.AnnouncementType.DEPARTURE -> event.announcementStationId
+            Announcements.AnnouncementType.ARRIVE -> event.stationId
+            Announcements.AnnouncementType.NEXT -> event.announcementStationId
         } ?: return
         val (files, effects) = AnnouncementResolver.resolve(SMetroInfo.getInstance(dimension), stationId, event.lineId, event.type)
         playFiles(files, *effects.toTypedArray())

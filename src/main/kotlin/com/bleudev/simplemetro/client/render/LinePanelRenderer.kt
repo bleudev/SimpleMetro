@@ -462,10 +462,10 @@ internal object LinePanelRenderer {
         while (true) {
             val event = storage.pollStationEvent() ?: break
             when (event.type) {
-                Announcements.AnnouncementType.ARRIVAL -> {
+                Announcements.AnnouncementType.ARRIVE -> {
                     activeToast = ActiveToast(event, nowMs)
                 }
-                Announcements.AnnouncementType.DEPARTURE -> {
+                Announcements.AnnouncementType.NEXT -> {
                     departureEvent = true
                     activeToast?.let { toast ->
                         if (toast.fadeOutStartedAtMs == null) {

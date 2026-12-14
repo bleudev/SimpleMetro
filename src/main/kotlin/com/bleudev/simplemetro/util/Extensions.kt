@@ -9,3 +9,6 @@ fun ServerPlayer.sendPacket(payload: CustomPacketPayload) {
         ServerPlayNetworking.send(this, payload)
     }
 }
+
+fun <T : Any> Array<out T?>.anyNull(): Boolean = any { it == null }
+fun <T : Any> Array<out T?>.allNull(): Boolean = all { it == null }

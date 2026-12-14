@@ -87,7 +87,7 @@ class LinePanelExtractor private constructor() {
                             activePath?.direction,
                         )?.nextStationId
                         storage.publishStationEvent(
-                            Announcements.AnnouncementType.DEPARTURE,
+                            Announcements.AnnouncementType.NEXT,
                             station.id,
                             station.name,
                             activePath?.lineId ?: storage.currentLine,
@@ -100,7 +100,7 @@ class LinePanelExtractor private constructor() {
                 stationsById[current]?.let { station ->
                     if (!station.status.invisible) {
                         storage.publishStationEvent(
-                            Announcements.AnnouncementType.ARRIVAL,
+                            Announcements.AnnouncementType.ARRIVE,
                             station.id,
                             station.name,
                             activePath?.lineId ?: storage.currentLine,
