@@ -1,6 +1,6 @@
 package com.bleudev.simplemetro.client.storage
 
-import com.bleudev.simplemetro.config.obj.Announcements
+import com.bleudev.simplemetro.announcement.AnnouncementContext
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.SharedConstants.MILLIS_PER_TICK
@@ -11,7 +11,7 @@ import java.util.*
 import kotlin.math.roundToInt
 
 @Environment(EnvType.CLIENT)
-class MetroClientStorage private constructor() {
+internal class MetroClientStorage private constructor() {
     var currentStation: Int? = null
     var prevVisibleStation: Int? = null
     var nextVisibleStation: Int? = null
@@ -36,7 +36,7 @@ class MetroClientStorage private constructor() {
         } else null
     }
 
-    fun publishStationEvent(type: Announcements.AnnouncementType, stationId: Int, stationName: String, lineId: Int?, announcementStationId: Int? = stationId) {
+    fun publishStationEvent(type: AnnouncementContext.Type, stationId: Int, stationName: String, lineId: Int?, announcementStationId: Int? = stationId) {
         if (stationEvents.size >= MAX_QUEUED_STATION_EVENTS) stationEvents.removeFirst()
         if (soundEvents.size >= MAX_QUEUED_STATION_EVENTS) soundEvents.removeFirst()
         val event = StationEvent(++nextEventId, type, stationId, stationName, lineId, announcementStationId)
@@ -49,7 +49,7 @@ class MetroClientStorage private constructor() {
 
     data class StationEvent(
         val id: Long,
-        val type: Announcements.AnnouncementType,
+        val type: AnnouncementContext.Type,
         val stationId: Int,
         val stationName: String,
         val lineId: Int?,

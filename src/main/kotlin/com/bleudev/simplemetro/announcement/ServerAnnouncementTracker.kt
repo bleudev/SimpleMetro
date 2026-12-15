@@ -3,7 +3,6 @@ package com.bleudev.simplemetro.announcement
 import com.bleudev.simplemetro.SMetro
 import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.config.SMetroInfo
-import com.bleudev.simplemetro.config.obj.Announcements
 import com.bleudev.simplemetro.custom.network.protocol.common.custom.ClientboundStationAnnouncement
 import com.bleudev.simplemetro.util.sendPacket
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
@@ -78,7 +77,7 @@ object ServerAnnouncementTracker {
             )
             if (current != null) {
                 val lineId = states[player.uuid]?.lineId
-                tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVE)
+                tryBroadcast(player, info, dimension, current, lineId, AnnouncementContext.Type.ARRIVE)
             }
             return
         }
@@ -100,7 +99,7 @@ object ServerAnnouncementTracker {
                     val lineId = route?.lineId ?: previous.lineId
                     val targetStationId = route?.nextStationId ?: previous.nextStationId
                     targetStationId?.let { nextId ->
-                        tryBroadcast(player, info, dimension, nextId, lineId, Announcements.AnnouncementType.NEXT)
+                        tryBroadcast(player, info, dimension, nextId, lineId, AnnouncementContext.Type.NEXT)
                     }
 
                     states[player.uuid] = PlayerState(
@@ -118,7 +117,7 @@ object ServerAnnouncementTracker {
 
                 current != null -> {
                     val lineId = states[player.uuid]?.lineId
-                    tryBroadcast(player, info, dimension, current, lineId, Announcements.AnnouncementType.ARRIVE)
+                    tryBroadcast(player, info, dimension, current, lineId, AnnouncementContext.Type.ARRIVE)
                 }
             }
         }
@@ -156,8 +155,8 @@ object ServerAnnouncementTracker {
         )
     }
 
-    private fun tryBroadcast(player: ServerPlayer, info: SMetroInfo, dimension: Identifier, stationId: Int, lineId: Int?, type: Announcements.AnnouncementType) {
-        val (files, effects) = AnnouncementResolver.resolve(info, stationId, lineId, type)
+    private fun tryBroadcast(player: ServerPlayer, info: SMetroInfo, dimension: Identifier, stationId: Int, lineId: Int?, type: AnnouncementContext.Type) {
+        val [files, effects] = AnnouncementResolver.resolve(info, stationId, lineId, type)
         if (files.isNotEmpty()) broadcast(player, dimension, files, *effects.toTypedArray())
     }
 

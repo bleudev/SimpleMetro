@@ -3,29 +3,25 @@ package com.bleudev.simplemetro.announcement
 import com.bleudev.simplemetro.audio.AudioPostEffects
 import com.bleudev.simplemetro.audio.effect.AudioPostEffect
 import com.bleudev.simplemetro.config.SMetroInfo
-import com.bleudev.simplemetro.config.obj.Announcements
-import com.bleudev.simplemetro.util.allNull
-import com.bleudev.simplemetro.util.anyNull
 
-object AnnouncementResolver {
+internal object AnnouncementResolver {
     fun resolve(
         info: SMetroInfo,
         stationId: Int,
         lineId: Int?,
-        type: Announcements.AnnouncementType,
+        type: AnnouncementContext.Type,
     ): Pair<List<String>, List<AudioPostEffect>> {
         val station = info.stations.firstOrNull { it.id == stationId } ?: return emptyList<String>() to listOf()
         val line = lineId?.let { id -> info.lines.firstOrNull { it.id == id } }
             ?: info.lines.singleOrNull { stationId in it.stations }
+        val context = AnnouncementContext.fromStation(type, info, station)
 
-        var stationAnnouncements = station.announcements.get(type)
-        if (stationAnnouncements.anyNull()) {
-            line?.announcements?.let {
-                stationAnnouncements = it.get(type, stationAnnouncements)
-            }
+        var stationAL = station.announcements.resolve(context)
+        line?.announcements?.let {
+            stationAL = it.resolve(context, stationAL)
         }
 
-        if (stationAnnouncements.allNull()) {
+        if (stationAL.isNotFull) {
             return emptyList<String>() to listOf()
         }
         val statusAnnouncement = station.announcements.statuses[station.status]
@@ -45,10 +41,11 @@ object AnnouncementResolver {
             }
         }
 
+        val stationAnnouncements = stationAL.extract()
         return if (statusAnnouncement == null) {
-            stationAnnouncements.filterNotNull() to effects.toList()
+            stationAnnouncements to effects.toList()
         } else {
-            (stationAnnouncements.filterNotNull() + statusAnnouncement) to effects.toList()
+            (stationAnnouncements + statusAnnouncement) to effects.toList()
         }
     }
 }

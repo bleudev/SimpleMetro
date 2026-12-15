@@ -9,9 +9,6 @@ import com.bleudev.simplemetro.util.SuggestionContext
 import com.bleudev.simplemetro.util.isModOnServer
 import com.mojang.brigadier.CommandDispatcher
 import com.mojang.brigadier.Message
-import com.mojang.brigadier.arguments.BoolArgumentType
-import com.mojang.brigadier.arguments.IntegerArgumentType
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
@@ -23,6 +20,9 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.commands.CommandBuildContext
+import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.IntegerArgument
+import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument
 import net.minecraft.commands.arguments.coordinates.Coordinates
 import net.minecraft.commands.arguments.coordinates.LocalCoordinates
@@ -56,11 +56,11 @@ object MClientCommand {
                     .then(ClientCommands
                         .argument("pos", BlockPosArgument.blockPos())
                         .then(ClientCommands
-                            .argument("name", StringArgumentType.greedyString())
+                            .argument("name", StringArgument.greedyString())
                             .executes { ctx ->
                                 addStation(
                                     ctx.getClientBlockPos("pos"),
-                                    StringArgumentType.getString(ctx, "name")
+                                    StringArgument.getString(ctx, "name")
                                 ).also { if (it == -1) {
                                     ctx.source.sendError(Component.translatable("commands.metro.station.add.error.position"))
                                 } else {
@@ -74,7 +74,7 @@ object MClientCommand {
                     .literal("remove")
                     .then(stationIdArgument("id")
                         .executes { ctx ->
-                            val id = IntegerArgumentType.getInteger(ctx, "id")
+                            val id = IntegerArgument.getInteger(ctx, "id")
                             removeStation(id).also {
                                 if (it == 1) {
                                     ctx.source.sendFeedback(Component.translatable("commands.metro.station.remove.success"))
@@ -91,7 +91,7 @@ object MClientCommand {
                         .then(ClientCommands
                             .argument("pos", BlockPosArgument.blockPos())
                             .executes { ctx ->
-                                return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
+                                return@executes updateStation(IntegerArgument.getInteger(ctx, "id")) {
                                     it.pos = ctx.getClientBlockPos("pos")
                                     it
                                 }.also {
@@ -107,10 +107,10 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("name")
                         .then(ClientCommands
-                            .argument("name", StringArgumentType.greedyString())
+                            .argument("name", StringArgument.greedyString())
                             .executes { ctx ->
-                                return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
-                                    it.name = StringArgumentType.getString(ctx, "name")
+                                return@executes updateStation(IntegerArgument.getInteger(ctx, "id")) {
+                                    it.name = StringArgument.getString(ctx, "name")
                                     it
                                 }.also {
                                     if (it == 1) {
@@ -125,7 +125,7 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("status")
                         .then(ClientCommands
-                            .argument("status", StringArgumentType.word())
+                            .argument("status", StringArgument.word())
                             .suggests { _, b ->
                                 for (status in MetroStation.Status.entries) {
                                     val s = status.serializedName
@@ -136,12 +136,12 @@ object MClientCommand {
                                 b.buildFuture()
                             }
                             .executes { ctx ->
-                                val status = MetroStation.Status.fromNameOrNull(StringArgumentType.getString(ctx, "status"))
+                                val status = MetroStation.Status.fromNameOrNull(StringArgument.getString(ctx, "status"))
                                 if (status == null || status.unknown) {
                                     ctx.source.sendError(Component.translatable("commands.metro.station.update.error.status"))
                                     return@executes -1
                                 } else {
-                                    return@executes updateStation(IntegerArgumentType.getInteger(ctx, "id")) {
+                                    return@executes updateStation(IntegerArgument.getInteger(ctx, "id")) {
                                         it.status = status
                                         it
                                     }.also {
@@ -158,9 +158,9 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("transfers")
                         .then(ClientCommands
-                            .argument("transfers", StringArgumentType.greedyString())
+                            .argument("transfers", StringArgument.greedyString())
                             .executes { ctx ->
-                                val transfers = StringArgumentType.getString(ctx, "transfers").split(" ").map { s ->
+                                val transfers = StringArgument.getString(ctx, "transfers").split(" ").map { s ->
                                     val t = s.toIntOrNull()
                                     if (t == null || SMetroInfo.getInstance(dim).stations.all { it.id != t }) {
                                         ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown", t.toString()))
@@ -168,7 +168,7 @@ object MClientCommand {
                                     }
                                     t
                                 }
-                                setTransfers(IntegerArgumentType.getInteger(ctx, "id"), transfers).also {
+                                setTransfers(IntegerArgument.getInteger(ctx, "id"), transfers).also {
                                     if (it == 1) {
                                         ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
                                     } else {
@@ -187,9 +187,9 @@ object MClientCommand {
                                     .literal("corner")
                                     .then(stationIdArgument("corner_id")
                                         .executes { ctx ->
-                                            val id = IntegerArgumentType.getInteger(ctx, "id")
-                                            val line = IntegerArgumentType.getInteger(ctx, "line")
-                                            val cornerId = IntegerArgumentType.getInteger(ctx, "corner_id")
+                                            val id = IntegerArgument.getInteger(ctx, "id")
+                                            val line = IntegerArgument.getInteger(ctx, "line")
+                                            val cornerId = IntegerArgument.getInteger(ctx, "corner_id")
                                             placeStationAdd(
                                                 id,
                                                 line,
@@ -216,8 +216,8 @@ object MClientCommand {
                                         }
                                     )
                                     .executes { ctx ->
-                                        val id = IntegerArgumentType.getInteger(ctx, "id")
-                                        val line = IntegerArgumentType.getInteger(ctx, "line")
+                                        val id = IntegerArgument.getInteger(ctx, "id")
+                                        val line = IntegerArgument.getInteger(ctx, "line")
                                         placeStationAdd(
                                             id,
                                             line,
@@ -245,14 +245,14 @@ object MClientCommand {
                                     .then(stationIdArgument("id1")
                                         .then(stationIdArgument("id2")
                                             .executes { ctx ->
-                                                val id = IntegerArgumentType.getInteger(ctx, "id")
-                                                val line = IntegerArgumentType.getInteger(ctx, "line")
+                                                val id = IntegerArgument.getInteger(ctx, "id")
+                                                val line = IntegerArgument.getInteger(ctx, "line")
                                                 placeStationAdd(
                                                     id,
                                                     line,
                                                     listOf(
-                                                        IntegerArgumentType.getInteger(ctx, "id1"),
-                                                        IntegerArgumentType.getInteger(ctx, "id2")
+                                                        IntegerArgument.getInteger(ctx, "id1"),
+                                                        IntegerArgument.getInteger(ctx, "id2")
                                                     )
                                                 ).also {
                                                     when (it) {
@@ -282,8 +282,8 @@ object MClientCommand {
                             .then(ClientCommands
                                 .literal("remove")
                                 .executes { ctx ->
-                                    val id = IntegerArgumentType.getInteger(ctx, "id")
-                                    val line = IntegerArgumentType.getInteger(ctx, "line")
+                                    val id = IntegerArgument.getInteger(ctx, "id")
+                                    val line = IntegerArgument.getInteger(ctx, "line")
                                     placeStationRemove(
                                         id,
                                         line
@@ -319,10 +319,10 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("name")
                         .then(ClientCommands
-                            .argument("name", StringArgumentType.greedyString())
+                            .argument("name", StringArgument.greedyString())
                             .executes { ctx ->
-                                addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
-                                    it.name = StringArgumentType.getString(ctx, "name")
+                                addOrUpdateLine(IntegerArgument.getInteger(ctx, "id")) {
+                                    it.name = StringArgument.getString(ctx, "name")
                                     it
                                 }.also {
                                     if (it == 1) {
@@ -337,12 +337,12 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("color")
                         .then(ClientCommands
-                            .argument("color", StringArgumentType.word())
+                            .argument("color", StringArgument.word())
                             .executes { ctx ->
                                 var col: Int
                                 try {
                                     @Suppress("LocalVariableName")
-                                    val _col = StringArgumentType.getString(ctx, "color")
+                                    val _col = StringArgument.getString(ctx, "color")
                                     if (_col.length != 6) throw IllegalArgumentException()
                                     col = _col.hexToInt()
                                 } catch (_: IllegalArgumentException) {
@@ -350,7 +350,7 @@ object MClientCommand {
                                     return@executes -1
                                 }
 
-                                addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
+                                addOrUpdateLine(IntegerArgument.getInteger(ctx, "id")) {
                                     it.color = col
                                     it
                                 }.also {
@@ -366,9 +366,9 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("stations")
                         .then(ClientCommands
-                            .argument("stations", StringArgumentType.greedyString())
+                            .argument("stations", StringArgument.greedyString())
                             .executes { ctx ->
-                                val st = StringArgumentType.getString(ctx, "stations").split(" ").map { s ->
+                                val st = StringArgument.getString(ctx, "stations").split(" ").map { s ->
                                     val t = s.toIntOrNull()
                                     if (t == null || SMetroInfo.getInstance(dim).stations.all { it.id != t }) {
                                         ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown", t.toString()))
@@ -376,7 +376,7 @@ object MClientCommand {
                                     }
                                     t
                                 }
-                                addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
+                                addOrUpdateLine(IntegerArgument.getInteger(ctx, "id")) {
                                     it.stations = st
                                     it
                                 }.also {
@@ -392,10 +392,10 @@ object MClientCommand {
                     .then(ClientCommands
                         .literal("looped")
                         .then(ClientCommands
-                            .argument("looped", BoolArgumentType.bool())
+                            .argument("looped", BooleanArgument.bool())
                             .executes { ctx ->
-                                val value = BoolArgumentType.getBool(ctx, "looped")
-                                addOrUpdateLine(IntegerArgumentType.getInteger(ctx, "id")) {
+                                val value = BooleanArgument.getBool(ctx, "looped")
+                                addOrUpdateLine(IntegerArgument.getInteger(ctx, "id")) {
                                     it.looped = value
                                     it
                                 }.also {
@@ -415,94 +415,124 @@ object MClientCommand {
 
     private fun announcementsCommand(station: Boolean): LiteralArgumentBuilder<FabricClientCommandSource> {
         val command = ClientCommands.literal("announcements")
+
+        fun setFile(ctx: CommandContext<FabricClientCommandSource>, setter: Announcements.Companion.AnnouncementSetter): Int {
+            val id = IntegerArgument.getInteger(ctx, "id")
+            val file = StringArgument.getString(ctx, "file")
+
+            if (file !in SuggestionContext.get().announcementFiles) {
+                ctx.source.sendError(Component.translatable("commands.metro.generic.announcement.id.error.unknown"))
+                return -1
+            }
+
+            if (station) {
+                return updateStation(id) {
+                    val a = it.announcements
+                    setter(a, file)
+                    it.announcements = a
+                    it
+                }.also {
+                    if (it == 1) {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                    } else {
+                        ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                    }
+                }
+            } else {
+                return addOrUpdateLine(id) {
+                    val a = it.announcements
+                    setter(a, file)
+                    it.announcements = a
+                    it
+                }.also {
+                    if (it == 1) {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                    } else {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                    }
+                }
+            }
+        }
+
+        fun resetFile(ctx: CommandContext<FabricClientCommandSource>, setter: Announcements.Companion.AnnouncementSetter): Int {
+            val id = IntegerArgument.getInteger(ctx, "id")
+            if (station) {
+                return updateStation(id) {
+                    val a = it.announcements
+                    setter(a, null)
+                    it.announcements = a
+                    it
+                }.also {
+                    if (it == 1) {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                    } else {
+                        ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                    }
+                }
+            } else {
+                return addOrUpdateLine(id) {
+                    val a = it.announcements
+                    setter(a, null)
+                    it.announcements = a
+                    it
+                }.also {
+                    if (it == 1) {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
+                    } else {
+                        ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
+                    }
+                }
+            }
+        }
+
         fun setter(com: LiteralArgumentBuilder<FabricClientCommandSource>, name: String, setter: Announcements.Companion.AnnouncementSetter) {
             com.then(ClientCommands.literal(name)
                 .then(announcementFileArgument()
-                    .executes { ctx ->
-                        val id = IntegerArgumentType.getInteger(ctx, "id")
-                        val file = StringArgumentType.getString(ctx, "file")
-
-                        if (file !in SuggestionContext.get().announcementFiles) {
-                            ctx.source.sendError(Component.translatable("commands.metro.generic.announcement.id.error.unknown"))
-                            return@executes -1
-                        }
-
-                        if (station) {
-                            return@executes updateStation(id) {
-                                val a = it.announcements
-                                setter(a, file)
-                                it.announcements = a
-                                it
-                            }.also {
-                                if (it == 1) {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                                } else {
-                                    ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
-                                }
-                            }
-                        } else {
-                            return@executes addOrUpdateLine(id) {
-                                val a = it.announcements
-                                setter(a, file)
-                                it.announcements = a
-                                it
-                            }.also {
-                                if (it == 1) {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
-                                } else {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
-                                }
-                            }
-                        }
-                    }
+                    .executes { setFile(it, setter) }
                 )
                 .then(ClientCommands.literal("reset")
-                    .executes { ctx ->
-                        val id = IntegerArgumentType.getInteger(ctx, "id")
-                        if (station) {
-                            return@executes updateStation(id) {
-                                val a = it.announcements
-                                setter(a, null)
-                                it.announcements = a
-                                it
-                            }.also {
-                                if (it == 1) {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
-                                } else {
-                                    ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
-                                }
-                            }
-                        } else {
-                            return@executes addOrUpdateLine(id) {
-                                val a = it.announcements
-                                setter(a, null)
-                                it.announcements = a
-                                it
-                            }.also {
-                                if (it == 1) {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.updated"))
-                                } else {
-                                    ctx.source.sendFeedback(Component.translatable("commands.metro.line.success.new"))
-                                }
-                            }
-                        }
-                    }
+                    .executes { resetFile(it, setter) }
                 ))
         }
 
+        // Normal
         for ([name, setter] in Announcements.SETTERS) {
              setter(command, name, setter)
         }
+        // Status
         val command1 = ClientCommands.literal("status")
         for ([name, setter] in Announcements.STATUS_SETTERS) {
             setter(command1, name, setter)
         }
         command.then(command1)
 
+        // Transfers
+        command.then(ClientCommands
+            .literal("transfers")
+            .then(lineIdArgument("line")
+                .then(announcementFileArgument()
+                    .executes {
+                        val line = IntegerArgument.getInteger(it, "line")
+                        setFile(it) { an, f ->
+                            an.transfers[line] = f
+                        }
+                    }
+                )
+                .then(ClientCommands.literal("reset")
+                    .executes {
+                        val line = IntegerArgument.getInteger(it, "line")
+                        resetFile(it) { an, f ->
+                            an.transfers[line] = f
+                        }
+                    }
+                )
+            )
+        )
+
         command.then(ClientCommands
             .literal("effects")
             .executes { ctx ->
-                val id = IntegerArgumentType.getInteger(ctx, "id")
+                val id = IntegerArgument.getInteger(ctx, "id")
                 if (station) {
                     return@executes updateStation(id) {
                         it.announcements.postEffects.clear()
@@ -528,7 +558,7 @@ object MClientCommand {
                 }
             }
             .then(ClientCommands
-                .argument("effects", StringArgumentType.greedyString())
+                .argument("effects", StringArgument.greedyString())
                 .suggests { _, b ->
                     val base = b.remaining.substringBeforeLast(',', "")
                     val ids = AudioPostEffects.getAll().map { it.toString() }
@@ -546,9 +576,9 @@ object MClientCommand {
                 .executes { ctx ->
                     // TODO: Additional effect checking message
                     val all = AudioPostEffects.getAll()
-                    val ids = StringArgumentType.getString(ctx, "effects").split(',').map { Identifier.parse(it) }.filter { it in all }
+                    val ids = StringArgument.getString(ctx, "effects").split(',').map { Identifier.parse(it) }.filter { it in all }
 
-                    val id = IntegerArgumentType.getInteger(ctx, "id")
+                    val id = IntegerArgument.getInteger(ctx, "id")
                     if (station) {
                         return@executes updateStation(id) {
                             it.announcements.postEffects.clear()
@@ -582,7 +612,7 @@ object MClientCommand {
     }
 
     private fun announcementFileArgument(): RequiredArgumentBuilder<FabricClientCommandSource, String> {
-        return ClientCommands.argument("file", StringArgumentType.greedyString())
+        return ClientCommands.argument("file", StringArgument.greedyString())
             .suggests { _, builder ->
                 for (id in SuggestionContext.get().announcementFiles) {
                     builder.smartSuggest(id)
@@ -593,7 +623,7 @@ object MClientCommand {
 
     private fun stationIdArgument(name: String): RequiredArgumentBuilder<FabricClientCommandSource, Int> {
         return ClientCommands
-            .argument(name, IntegerArgumentType.integer(1))
+            .argument(name, IntegerArgument.integer(1))
             .suggests { _, builder ->
                 SMetroInfo.getInstance(dim).stations.forEach { station ->
                     builder.smartSuggest(station.id, Component.literal(station.name))
@@ -603,7 +633,7 @@ object MClientCommand {
     }
     private fun lineIdArgument(name: String): RequiredArgumentBuilder<FabricClientCommandSource, Int> {
         return ClientCommands
-            .argument(name, IntegerArgumentType.integer(1))
+            .argument(name, IntegerArgument.integer(1))
             .suggests { _, builder ->
                 SMetroInfo.getInstance(dim).lines.forEach { line ->
                     builder.smartSuggest(line.id, Component.literal(line.name).withColor(ARGB.color(1f, line.color)))
@@ -737,7 +767,7 @@ object MClientCommand {
                 else if (betweenOrAround.size == 2) {
                     val j = stations.indexOf(betweenOrAround.first())
                     val k = stations.indexOf(betweenOrAround.last())
-                    val (j1, k1) = listOf(j, k).sorted()
+                    val [j1, k1] = listOf(j, k).sorted()
                     if (k1-j1 == 1) {
                         stations.add(k1, id)
                     } else return -3

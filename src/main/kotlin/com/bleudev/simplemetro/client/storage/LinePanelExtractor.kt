@@ -1,8 +1,8 @@
 package com.bleudev.simplemetro.client.storage
 
+import com.bleudev.simplemetro.announcement.AnnouncementContext
 import com.bleudev.simplemetro.announcement.StationRouteResolver
 import com.bleudev.simplemetro.config.SMetroInfo
-import com.bleudev.simplemetro.config.obj.Announcements
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.client.multiplayer.ClientLevel
@@ -13,7 +13,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 @Environment(EnvType.CLIENT)
-class LinePanelExtractor private constructor() {
+internal class LinePanelExtractor private constructor() {
     private data class TrackPath(
         val lineId: Int,
         val fromStationId: Int,
@@ -87,7 +87,7 @@ class LinePanelExtractor private constructor() {
                             activePath?.direction,
                         )?.nextStationId
                         storage.publishStationEvent(
-                            Announcements.AnnouncementType.NEXT,
+                            AnnouncementContext.Type.NEXT,
                             station.id,
                             station.name,
                             activePath?.lineId ?: storage.currentLine,
@@ -100,7 +100,7 @@ class LinePanelExtractor private constructor() {
                 stationsById[current]?.let { station ->
                     if (!station.status.invisible) {
                         storage.publishStationEvent(
-                            Announcements.AnnouncementType.ARRIVE,
+                            AnnouncementContext.Type.ARRIVE,
                             station.id,
                             station.name,
                             activePath?.lineId ?: storage.currentLine,
