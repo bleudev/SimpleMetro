@@ -11,7 +11,10 @@ internal class FfmpegFileDecoder(
     private val ffmpegPath: File,
     private val alwaysPrefer: Boolean = false,
 ) : AudioFileDecoder {
-    override fun canDecode(input: File): Boolean = true
+    override fun canDecode(input: File): Boolean {
+        val extension = input.extension
+        return extension in SUPPORTED_FORMATS
+    }
 
     override fun priority(): Int = if (alwaysPrefer) Int.MAX_VALUE else 0
 
@@ -75,4 +78,14 @@ internal class FfmpegFileDecoder(
     }
 
     override fun hashCode(): Int = 31 * ffmpegPath.hashCode() + alwaysPrefer.hashCode()
+
+    companion object {
+        // I think they all are supported... But not sure
+        private val SUPPORTED_FORMATS = setOf(
+            "wav", "aiff", "aif", "aifc", "flac", "caf", "w64", "rf64", "wv", "tta", "ape", "au",
+            "mp3", "mp2", "mpa", "m4a", "m4b", "m4r", "ogg", "oga", "opus", "spx", "aac", "ac3",
+            "eac3", "dts", "dtshd", "thd", "mlp", "wma", "asf", "webm", "mka", "amr", "awb", "gsm",
+            "g722", "dsf", "dff", "shn", "tak", "ra", "rm", "ast", "adx", "voc", "sox"
+        )
+    }
 }
