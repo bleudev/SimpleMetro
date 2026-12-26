@@ -643,7 +643,7 @@ object MClientCommand {
             .argument(name, IntegerArgument.integer(1))
             .suggests { _, builder ->
                 MetroSchemeExtractor.getInstance().extractRenderState(dim).stations.forEach { [id, state] ->
-                    builder.smartSuggest(id, Component.literal(state.name).withColor(if (state.schemeColors.size > 1) 0xffffff else state.schemeColors[0]))
+                    builder.smartStationSuggest(id, state.name, Component.literal(state.name).withColor(if (state.schemeColors.size > 1) 0xffffff else state.schemeColors[0]))
                 }
                 builder.buildFuture()
             }
@@ -843,14 +843,27 @@ object MClientCommand {
         return BlockPos.containing(almostAns)
     }
 
-    private fun SuggestionsBuilder.smartSuggest(suggestion: String, tooltip: Message? = null) {
+    private fun SuggestionsBuilder.smartSuggest(suggestion: String, tooltip: Message? = null): Boolean {
         if (suggestion.lowercase().startsWith(remainingLowerCase)) {
             if (tooltip == null) suggest(suggestion) else suggest(suggestion, tooltip)
+            return true
+        } else {
+            return false
         }
     }
-    private fun SuggestionsBuilder.smartSuggest(suggestion: Int, tooltip: Message? = null) {
+    private fun SuggestionsBuilder.smartSuggest(suggestion: Int, tooltip: Message? = null): Boolean {
         if (suggestion.toString().startsWith(remainingLowerCase)) {
             if (tooltip == null) suggest(suggestion) else suggest(suggestion, tooltip)
+            return true
+        } else {
+            return false
+        }
+    }
+    private fun SuggestionsBuilder.smartStationSuggest(id: Int, name: String, tooltip: Message) {
+        if (!smartSuggest(id, tooltip)) {
+            if (name.lowercase().startsWith(remainingLowerCase)) {
+                suggest(id, tooltip)
+            }
         }
     }
 }
