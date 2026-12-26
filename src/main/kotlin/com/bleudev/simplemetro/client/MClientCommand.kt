@@ -1,6 +1,7 @@
 package com.bleudev.simplemetro.client
 
 import com.bleudev.simplemetro.audio.AudioPostEffects
+import com.bleudev.simplemetro.client.storage.MetroSchemeExtractor
 import com.bleudev.simplemetro.config.SMetroInfo
 import com.bleudev.simplemetro.config.obj.Announcements
 import com.bleudev.simplemetro.config.obj.MetroLine
@@ -641,8 +642,8 @@ object MClientCommand {
         return ClientCommands
             .argument(name, IntegerArgument.integer(1))
             .suggests { _, builder ->
-                SMetroInfo.getInstance(dim).stations.forEach { station ->
-                    builder.smartSuggest(station.id, Component.literal(station.name))
+                MetroSchemeExtractor.getInstance().extractRenderState(dim).stations.forEach { [id, state] ->
+                    builder.smartSuggest(id, Component.literal(state.name).withColor(if (state.schemeColors.size > 1) 0xffffff else state.schemeColors[0]))
                 }
                 builder.buildFuture()
             }
