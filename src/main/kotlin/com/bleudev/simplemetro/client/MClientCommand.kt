@@ -631,8 +631,8 @@ object MClientCommand {
     private fun announcementFileArgument(): RequiredArgumentBuilder<FabricClientCommandSource, String> {
         return ClientCommands.argument("file", StringArgument.greedyString())
             .suggests { _, builder ->
-                for (id in SuggestionContext.get().announcementFiles) {
-                    builder.smartSuggest(id)
+                for (file in SuggestionContext.get().announcementFiles) {
+                    builder.smartLenientSuggest(file)
                 }
                 builder.buildFuture()
             }
@@ -643,7 +643,7 @@ object MClientCommand {
             .argument(name, IntegerArgument.integer(1))
             .suggests { _, builder ->
                 MetroSchemeExtractor.getInstance().extractRenderState(dim).stations.forEach { [id, state] ->
-                    builder.smartStationSuggest(id, state.name, Component.literal(state.name).withColor(if (state.schemeColors.size > 1) 0xffffff else state.schemeColors[0]))
+                    builder.stationSuggest(id, state.name, Component.literal(state.name).withColor(if (state.schemeColors.size > 1) 0xffffff else state.schemeColors[0]))
                 }
                 builder.buildFuture()
             }
@@ -859,7 +859,17 @@ object MClientCommand {
             return false
         }
     }
-    private fun SuggestionsBuilder.smartStationSuggest(id: Int, name: String, tooltip: Message) {
+
+    private fun SuggestionsBuilder.smartLenientSuggest(suggestion: String, tooltip: Message? = null): Boolean {
+        if (remainingLowerCase in suggestion.lowercase()) {
+            if (tooltip == null) suggest(suggestion) else suggest(suggestion, tooltip)
+            return true
+        } else {
+            return false
+        }
+    }
+
+    private fun SuggestionsBuilder.stationSuggest(id: Int, name: String, tooltip: Message) {
         if (!smartSuggest(id, tooltip)) {
             if (name.lowercase().startsWith(remainingLowerCase)) {
                 suggest(id, tooltip)
