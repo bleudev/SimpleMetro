@@ -39,6 +39,7 @@ class SMetroDefaultLanguage(output: FabricPackOutput, registryLookup: Completabl
         builder.add("commands.metro.generic.line.unknown", "Unknown line with id: %d")
         builder.add("commands.metro.generic.announcement.id.error.unknown", "Unknown announcement file!")
 
+        builder.add("xaero.map.station.tooltip.status.not_voiced", "(not voiced)")
         builder.add("xaero.map.station.tooltip.status.closed_temp", "(closed temporary)")
         builder.add("xaero.map.station.tooltip.status.closed_repair", "(closed for repair)")
         builder.add("xaero.map.station.tooltip.status.under_construction", "(under construction)")
@@ -124,10 +125,11 @@ class SMetroRussianLanguage(output: FabricPackOutput, registryLookup: Completabl
         builder.add("commands.metro.generic.line.unknown", "Линия с айди %d не найдена")
         builder.add("commands.metro.generic.announcement.id.error.unknown", "Неизвестный файл оповещения!")
 
+        builder.add("xaero.map.station.tooltip.status.not_voiced", "(не озвучена)")
         builder.add("xaero.map.station.tooltip.status.closed_temp", "(временно закрыто)")
         builder.add("xaero.map.station.tooltip.status.closed_repair", "(закрыто на ремонт)")
         builder.add("xaero.map.station.tooltip.status.under_construction", "(в процессе строительства)")
-        builder.add("xaero.map.station.tooltip.status.planned", "(запланировано)")
+        builder.add("xaero.map.station.tooltip.status.planned", "(запланирована)")
         builder.add("xaero.map.station.tooltip.status.unknown", "(неизвестный статус)")
         builder.add("xaero.map.station.tooltip.transfers.one", "Пересадка на станцию")
         builder.add("xaero.map.station.tooltip.transfers.some", "Пересадка на станции")
@@ -208,6 +210,7 @@ class SMetroPreReformRussianLanguage(output: FabricPackOutput, registryLookup: C
         builder.add("commands.metro.generic.line.unknown", "Линія №%d не найдена")
         builder.add("commands.metro.generic.announcement.id.error.unknown", "Неизвѣстный файлъ оповѣщенія!")
 
+        builder.add("xaero.map.station.tooltip.status.not_voiced", "(не озвучена)")
         builder.add("xaero.map.station.tooltip.status.closed_temp", "(временно закрыта)")
         builder.add("xaero.map.station.tooltip.status.closed_repair", "(закрыта на ремонтъ)")
         builder.add("xaero.map.station.tooltip.status.under_construction", "(строится)")

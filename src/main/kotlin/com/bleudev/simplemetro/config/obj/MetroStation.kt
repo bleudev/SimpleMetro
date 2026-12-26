@@ -27,6 +27,7 @@ data class MetroStation(
     @Serializable(StationStatusSerializer::class)
     enum class Status(val message: Component? = null) : StringRepresentable {
         OPEN,
+        NOT_VOICED(Component.translatable("xaero.map.station.tooltip.status.not_voiced")),
         CLOSED_TEMP(Component.translatable("xaero.map.station.tooltip.status.closed_temp")),
         CLOSED_REPAIR(Component.translatable("xaero.map.station.tooltip.status.closed_repair")),
         UNDER_CONSTRUCTION(Component.translatable("xaero.map.station.tooltip.status.under_construction")),
@@ -34,7 +35,7 @@ data class MetroStation(
         INVISIBLE,
         UNKNOWN(Component.translatable("xaero.map.station.tooltip.status.unknown"));
 
-        val open: Boolean get() = this == OPEN
+        val open: Boolean get() = this == OPEN || this == NOT_VOICED
         val invisible: Boolean get() = this == INVISIBLE
         val unknown: Boolean get() = this == UNKNOWN
 
