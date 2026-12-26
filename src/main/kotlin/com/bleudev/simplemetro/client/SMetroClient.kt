@@ -25,6 +25,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
@@ -77,9 +78,7 @@ class SMetroClient : ClientModInitializer {
             StationAnnouncementClient.playServer(it.announcementIds, *it.postEffects.toTypedArray())
         }
 
-        HudElementRegistry.addLast(SMetro.resolve("layer/table")) { e, _ ->
-            LinePanelRenderer.extractRenderState(e)
-        }
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, SMetro.resolve("layer/table"), LinePanelRenderer::extractRenderState)
 
         ClientTickEvents.END_LEVEL_TICK.register { level ->
             val player = Minecraft.getInstance().player

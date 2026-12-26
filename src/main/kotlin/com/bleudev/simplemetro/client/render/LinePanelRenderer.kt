@@ -1,20 +1,20 @@
 package com.bleudev.simplemetro.client.render
 
 import com.bleudev.simplemetro.SMetro
+import com.bleudev.simplemetro.announcement.AnnouncementContext
 import com.bleudev.simplemetro.client.config.SMetroConfig
 import com.bleudev.simplemetro.client.storage.MetroClientStorage
 import com.bleudev.simplemetro.client.storage.MetroSchemeExtractor
 import com.bleudev.simplemetro.config.SMetroInfo
-import com.bleudev.simplemetro.config.obj.Announcements
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ActiveTextCollector
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.gui.GuiPipeline
 import net.minecraft.client.gui.TextAlignment
 import net.minecraft.client.gui.components.PlayerFaceExtractor
-import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
@@ -140,7 +140,7 @@ internal object LinePanelRenderer {
         if (panelVisibility > 0.001f && tableRenderState != null) {
             val alpha = easeOutCubic(panelVisibility)
 
-            val (x, y) = SMetroConfig.load().panel.position.position(extractor.guiWidth(), extractor.guiHeight(), alpha)
+            val [x, y] = SMetroConfig.load().panel.position.position(extractor.guiWidth(), extractor.guiHeight(), alpha)
 
 //            val x = (extractor.guiWidth() - PANEL_WIDTH - PANEL_MARGIN).coerceAtLeast(4)
 //            val y = PANEL_MARGIN
@@ -269,7 +269,7 @@ internal object LinePanelRenderer {
         if (!SMetroConfig.load().panel.shouldRender()) return
         val accent = state.line.color
 
-        extractor.blitSprite(RenderPipelines.GUI_TEXTURED, BG_TEXTURE, x - 10, y - 10, PANEL_WIDTH + 15, PANEL_HEIGHT + 20)
+        extractor.blitSprite(GuiPipeline.TEXTURED, BG_TEXTURE, x - 10, y - 10, PANEL_WIDTH + 15, PANEL_HEIGHT + 20)
         extractor.fill(x + 1, y + 1, x + 4, y + PANEL_HEIGHT - 1, color(accent, alpha))
 
         val font = Minecraft.getInstance().font
@@ -462,10 +462,10 @@ internal object LinePanelRenderer {
         while (true) {
             val event = storage.pollStationEvent() ?: break
             when (event.type) {
-                Announcements.AnnouncementType.ARRIVAL -> {
+                AnnouncementContext.Type.ARRIVE -> {
                     activeToast = ActiveToast(event, nowMs)
                 }
-                Announcements.AnnouncementType.DEPARTURE -> {
+                AnnouncementContext.Type.NEXT -> {
                     departureEvent = true
                     activeToast?.let { toast ->
                         if (toast.fadeOutStartedAtMs == null) {
@@ -504,12 +504,12 @@ internal object LinePanelRenderer {
         if (lineWidth > availableMessageWidth) {
             val maxPosition = lineWidth - availableMessageWidth
             val time = Util.getMillis().toDouble() / 1000.0
-            val period = (maxPosition * 0.5F).coerceAtLeast(3.0F);
+            val period = (maxPosition * 0.5F).coerceAtLeast(3.0F)
             val alpha = sin((Math.PI / 2) * cos((Math.PI * 2) * time / period)) / 2 + 0.5
             val pos = Mth.lerp(alpha, 0.0, maxPosition.toDouble())
-            this.accept(TextAlignment.LEFT, left - pos.toInt(), textTop, parameters, message.visualOrderText);
+            this.accept(TextAlignment.LEFT, left - pos.toInt(), textTop, parameters, message.visualOrderText)
         } else {
-            val textX = Mth.clamp(centerX, left + lineWidth / 2, right - lineWidth / 2);
+            val textX = centerX.coerceIn(left + lineWidth / 2, right - lineWidth / 2)
             this.accept(TextAlignment.CENTER, textX, textTop, parameters, message)
         }
 

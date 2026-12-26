@@ -132,7 +132,7 @@ internal object XaeroMapSchemeRenderer : XaeroCommonSchemeRenderer() {
 
         lines.add(ClientTextTooltip(Component.translatable("xaero.map.station.tooltip.id", station.id).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC).visualOrderText))
 
-        extractor.tooltip(Minecraft.getInstance().font, lines.toList(), 0, 0, DefaultTooltipPositioner.INSTANCE, null, false)
+        extractor.tooltip(Minecraft.getInstance().font, lines.toList(), 0, 0, DefaultTooltipPositioner.INSTANCE, null, 0)
 
         extractor.pose().popMatrix()
     }

@@ -3,7 +3,7 @@ package com.bleudev.simplemetro.client.util
 private fun checkCommand(input: String, vararg commands: String): Boolean {
     val input2 = input.split(" ")
     if (input2.size == commands.size) return false
-    for ((inp, com) in input2.zip(commands)) {
+    for ([inp, com] in input2.zip(commands)) {
         if (com != "%" && inp != com) {
             return false
         }
