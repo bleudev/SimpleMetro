@@ -62,8 +62,8 @@ class SMetroClient : ClientModInitializer {
             MetroSchemeExtractor.rebuild(dimensions)
         }
 
-        ClientCommandRegistrationCallback.EVENT.register { dispatcher, context ->
-            MClientCommand.register(dispatcher, context)
+        ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
+            MClientCommand.register(dispatcher)
         }
 
         listen(ClientboundSuggestionContextSync) {

@@ -19,7 +19,6 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
-import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.arguments.BooleanArgument
 import net.minecraft.commands.arguments.DoubleArgument
 import net.minecraft.commands.arguments.IntegerArgument
@@ -37,18 +36,15 @@ import net.minecraft.world.phys.Vec3
 
 @Environment(EnvType.CLIENT)
 object MClientCommand {
-    fun register(dispatcher: CommandDispatcher<FabricClientCommandSource>, context: CommandBuildContext) {
-        dispatcher.register(command(ClientCommands.literal("m"), context))
-        dispatcher.register(command(ClientCommands.literal("metro"), context))
+    fun register(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
+        dispatcher.register(ClientCommands.literal("m").command())
+        dispatcher.register(ClientCommands.literal("metro").command())
     }
 
     private val dim: Identifier get() = (Minecraft.getInstance().level?.dimension() ?: ClientLevel.OVERWORLD).identifier()
 
-    private fun command(
-        current: LiteralArgumentBuilder<FabricClientCommandSource>,
-        context: CommandBuildContext
-    ): LiteralArgumentBuilder<FabricClientCommandSource> {
-        return current
+    private fun LiteralArgumentBuilder<FabricClientCommandSource>.command(): LiteralArgumentBuilder<FabricClientCommandSource> {
+        return this
             .requires { !isModOnServer || it.permissions().hasPermission(Permissions.COMMANDS_ADMIN) }
             .then(ClientCommands
                 .literal("station")
