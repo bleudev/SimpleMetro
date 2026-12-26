@@ -15,7 +15,15 @@ import net.minecraft.network.codec.StreamCodec
 import net.minecraft.util.StringRepresentable
 
 @Serializable
-data class MetroStation(val id: Int, var pos: BlockPos, var name: String, var transfers: List<Int> = listOf(), var status: Status = Status.OPEN, var announcements: Announcements = Announcements()) {
+data class MetroStation(
+    val id: Int,
+    var pos: BlockPos,
+    var name: String,
+    var transfers: List<Int> = listOf(),
+    var status: Status = Status.OPEN,
+    var announcements: Announcements = Announcements(),
+    var radius: Double = 7.0,
+) {
     @Serializable(StationStatusSerializer::class)
     enum class Status(val message: Component? = null) : StringRepresentable {
         OPEN,
@@ -50,6 +58,7 @@ data class MetroStation(val id: Int, var pos: BlockPos, var name: String, var tr
             ByteBufCodecs.list<ByteBuf, Int>().apply(ByteBufCodecs.INT), MetroStation::transfers,
             Status.STREAM_CODEC, MetroStation::status,
             Announcements.STREAM_CODEC, MetroStation::announcements,
+            ByteBufCodecs.DOUBLE, MetroStation::radius,
             ::MetroStation
         )
     }

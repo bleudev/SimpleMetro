@@ -36,7 +36,7 @@ object StationRouteResolver {
             val stationPos = Vec3.atCenterOf(station.pos)
             val horizontalDistance = stationPos.horizontal().distanceTo(playerPos.horizontal())
             val verticalDistance = abs(stationPos.y - playerPos.y)
-            if (horizontalDistance <= STATION_ENTER_RADIUS &&
+            if (horizontalDistance <= station.radius &&
                 verticalDistance <= STATION_CHECK_HEIGHT &&
                 horizontalDistance < bestDistance
             ) {
@@ -51,7 +51,7 @@ object StationRouteResolver {
                 val stationPos = Vec3.atCenterOf(previous.pos)
                 val oldDistance = stationPos.horizontal().distanceTo(playerPos.horizontal())
                 val oldHeight = abs(stationPos.y - playerPos.y)
-                if (oldDistance <= STATION_EXIT_RADIUS && oldHeight <= STATION_CHECK_HEIGHT &&
+                if (oldDistance <= previous.radius + 2 && oldHeight <= STATION_CHECK_HEIGHT &&
                     (bestId == null || bestId == previousCurrent || bestDistance + STATION_SWITCH_MARGIN >= oldDistance)
                 ) {
                     return previousCurrent
@@ -215,8 +215,6 @@ object StationRouteResolver {
         return best
     }
 
-    private const val STATION_ENTER_RADIUS = 7.0
-    private const val STATION_EXIT_RADIUS = 9.0
     private const val STATION_SWITCH_MARGIN = 1.0
     private const val STATION_CHECK_HEIGHT = 5.0
     private const val TRACK_CHECK_RADIUS = 7.0

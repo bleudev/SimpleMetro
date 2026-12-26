@@ -21,6 +21,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.commands.CommandBuildContext
 import net.minecraft.commands.arguments.BooleanArgument
+import net.minecraft.commands.arguments.DoubleArgument
 import net.minecraft.commands.arguments.IntegerArgument
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument
@@ -169,6 +170,25 @@ object MClientCommand {
                                     t
                                 }
                                 setTransfers(IntegerArgument.getInteger(ctx, "id"), transfers).also {
+                                    if (it == 1) {
+                                        ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
+                                    } else {
+                                        ctx.source.sendError(Component.translatable("commands.metro.generic.station.unknown"))
+                                    }
+                                }
+                            }
+                        )
+                    )
+                    .then(ClientCommands
+                        .literal("radius")
+                        .then(ClientCommands
+                            .argument("radius", DoubleArgument.doubleArg())
+                            .executes { ctx ->
+                                val radius = DoubleArgument.getDouble(ctx, "radius")
+                                return@executes updateStation(IntegerArgument.getInteger(ctx, "id")) {
+                                    it.radius = radius
+                                    it
+                                }.also {
                                     if (it == 1) {
                                         ctx.source.sendFeedback(Component.translatable("commands.metro.station.update.success"))
                                     } else {
